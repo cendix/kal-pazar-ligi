@@ -142,6 +142,16 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin:10px 0 0}
 .rec div{background:var(--card);border-radius:12px;padding:12px 14px}.rec dt{font-size:13px;color:var(--mut)}.rec dd{margin:2px 0 0;font-weight:600}
 .gkt{margin-top:8px}
+.cols{display:flex;align-items:flex-end;gap:10px;height:170px;margin-top:14px;border-bottom:2px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.col b{font-family:"Barlow Condensed";font-size:20px}.col i{display:block;width:100%;max-width:60px;min-height:3px;background:var(--turf);border-radius:6px 6px 0 0}.col i.dr{background:var(--draw)}
+.colx{display:flex;gap:10px;margin-top:6px}.colx span{flex:1;text-align:center;font-size:13px;color:var(--mut)}
+.wts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:10px}
+.wt{background:var(--card);border-radius:12px;padding:12px 14px;border-top:4px solid;display:flex;flex-direction:column}
+.wt span{font-weight:600;font-size:14px}.wt b{font-family:"Barlow Condensed";font-size:34px;line-height:1.05;margin-top:6px}.wt small{font-size:12px;color:var(--mut)}.wt em{font-style:normal;font-size:13px;color:var(--mut);margin-top:6px}
+.att{display:grid;gap:8px;margin-top:10px}.ar{display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr) auto;align-items:center;gap:10px}
+.ar .nm{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ar .bar{height:12px;background:var(--card);border-radius:6px;overflow:hidden}.ar .bar i{display:block;height:100%;background:var(--turf);border-radius:6px}
+.ar .apc{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;white-space:nowrap}.ar .apc small{font-weight:400;color:var(--mut)}
 .mtab tr.tot td{border-top:2px solid var(--line);font-weight:700}
 @media(max-width:600px){.mtab th{white-space:normal;font-size:12px}}.mo tr.tot td{font-weight:700;border-top:2px solid var(--line)}.gkt td{white-space:nowrap}
 .cal{width:auto;margin-top:8px}.cal th,.cal td{padding:5px 4px;border:0;text-align:center;font-size:12px;color:var(--mut);font-weight:500}
@@ -460,7 +470,7 @@ const serList=s=>{if(!s.ca)return[];const l=[];if(s.cw>=2)l.push(['flame',s.cw,s
 const miniSeries=s=>{const l=serList(s);if(!l.length)return'';return `<span class="bdg">${l.map(([ic,n,t])=>`<span class="bt sr" tabindex="0" data-tip="${t}"><svg width="18" height="18" viewBox="0 0 24 24" aria-label="${t}"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg><small>${n}</small></span>`).join('')}</span>`};
 function compute2(){
  const all=Object.values(S);REC={};
- all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1}));
+ all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1,fi:-1}));
  const snap=s=>({m:s.rm,w:s.rw,ba:s.ba,bw:s.bw,bu:s.bu,rain:s.rain,cold:s.cold,big:s.big});
  const quiet=['ilk','m10','m25','m50'];
  const asc=matches.slice().sort((x,y)=>-byNew(x,y)).filter(m=>(m.a||[]).some(i=>S[i])&&(m.b||[]).some(i=>S[i]));
@@ -469,7 +479,7 @@ function compute2(){
   const here=all.filter(s=>A.includes(s.id)||B.includes(s.id));
   const before={};here.forEach(s=>{before[s.id]=new Set(BADGES.filter(b=>b.t(snap(s))).map(b=>b.id))});
   const deb=[],ret=[],mil=[];
-  here.forEach(s=>{if(s.li<0&&mi>0)deb.push(s.name);else if(s.li>=0&&mi-s.li-1>=3)ret.push([s.name,mi-s.li-1]);s.li=mi;s.rm++;if(res(s.id)==='w')s.rw++;if([10,25,50,100].includes(s.rm))mil.push([s.name,s.rm])});
+  here.forEach(s=>{if(s.li<0&&mi>0)deb.push(s.name);else if(s.li>=0&&mi-s.li-1>=3)ret.push([s.name,mi-s.li-1]);s.li=mi;if(s.fi<0)s.fi=mi;s.rm++;if(res(s.id)==='w')s.rw++;if([10,25,50,100].includes(s.rm))mil.push([s.name,s.rm])});
   all.forEach(s=>{if(!A.includes(s.id)&&!B.includes(s.id)){s.ca=0;return}
    s.ca++;s.ba=Math.max(s.ba,s.ca);const r=res(s.id);s.ga+=A.includes(s.id)?sb:sa;
    if(r==='w'){s.cw++;s.cu++}else if(r==='d'){s.cw=0;s.cu++}else{s.cw=0;s.cu=0}
@@ -528,7 +538,21 @@ function rKulis(asc){
   Object.keys(mo).sort().reverse().map(k=>mrow(esc(new Date(k+'-15T12:00:00').toLocaleDateString('tr-TR',{month:'long',year:'numeric'})),mo[k])).join('')+mrow('Tüm maçlar',tot,'tot')+`</tbody></table></div></section>`;
  const gk=all.filter(s=>s.pos.includes('kal')).sort((x,y)=>y.m-x.m||(x.m?x.ga/x.m:0)-(y.m?y.ga/y.m:0)||x.name.localeCompare(y.name,'tr'));
  h+=`<section class="kbox"><h3 class="kh">Kaleciler</h3><p class="ps">Mevkisinde Kaleci olanlar · oynadığı maçlarda takımının yediği goller</p>`+(gk.length?`<div class="scroll"><table class="gkt"><thead><tr><th>Kaleci</th><th class="num">Maç</th><th class="num">Yenen gol</th><th class="num">Maç başına yenilen gol</th></tr></thead><tbody>${gk.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}</td><td class="num">${s.m}</td><td class="num">${s.m?s.ga:'–'}</td><td class="num"><b>${s.m?(s.ga/s.m).toFixed(1).replace('.',','):'–'}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Mevkisi Kaleci olan oyuncu yok.</p>')+`</section>`;
+ {const fb={'Berabere':0,'1 fark':0,'2 fark':0,'3 fark':0,'4+ fark':0},sc={};
+  asc.forEach(m=>{const a=+m.sa||0,b=+m.sb||0,d=Math.abs(a-b);fb[d===0?'Berabere':d>=4?'4+ fark':d+' fark']++;const k=Math.max(a,b)+'–'+Math.min(a,b);sc[k]=(sc[k]||0)+1});
+  const mx=Math.max(1,...Object.values(fb)),top=Math.max(...Object.values(sc)),ts=Object.keys(sc).filter(k=>sc[k]===top);
+  g+=`<section class="kbox"><h3 class="kh">Maçlar kaç farkla bitti</h3><div class="cols">${Object.entries(fb).map(([k,v])=>`<div class="col"><b>${v}</b><i class="${k==='Berabere'?'dr':''}" style="height:${(v/mx*100).toFixed(1)}%"></i></div>`).join('')}</div><div class="colx">${Object.keys(fb).map(k=>`<span>${k}</span>`).join('')}</div>`+
+   (top>=2?`<p class="ps" style="margin-top:10px">En sık skor: <b>${ts.join(', ')}</b> · ${top} kez</p>`:'')+`</section>`;}
+ {const wk={},tb={};const add=(o,k,m)=>{const a=+m.sa||0,b=+m.sb||0;const x=o[k]||(o[k]={n:0,g:0,d:0});x.n++;x.g+=a+b;x.d+=Math.abs(a-b)};
+  asc.forEach(m=>{const w=m.w||{};if(WX[w.k])add(wk,w.k,m);if(w.t!==''&&w.t!=null&&!isNaN(+w.t)){const t=+w.t;add(tb,t<=10?'a':t<=20?'b':'c',m)}});
+  const f1=v=>v.toFixed(1).replace('.',',');const TL={a:'10°C ve altı',b:'11–20°C',c:'21°C ve üstü'};const WC={acik:'#f2b705',parcali:'#9fb7c9',bulutlu:'#7d8a94',yagmur:'#2c7fb8',kar:'#a5d8ff'};
+  const tile=(lab,x,c)=>`<div class="wt" style="border-top-color:${c}"><span>${lab}</span><b>${f1(x.g/x.n)}</b><small>gol / maç</small><em>${x.n} maç · ort. fark ${f1(x.d/x.n)}</em></div>`;
+  const wks=Object.keys(WX).filter(k=>wk[k]),tbs=['a','b','c'].filter(k=>tb[k]);
+  if(wks.length||tbs.length)g+=`<section class="kbox"><h3 class="kh">Havaya göre</h3>`+(wks.length?`<div class="wts">${wks.map(k=>tile(WX[k],wk[k],WC[k])).join('')}</div>`:'')+
+   (tbs.length?`<p class="sec" style="margin-top:16px">Sıcaklığa göre</p><div class="wts">${tbs.map(k=>tile(TL[k],tb[k],k==='a'?'#4a90b8':k==='b'?'#1f8a4c':'#e8590c')).join('')}</div>`:'')+`</section>`;}
  g+=`<section class="kbox"><h3 class="kh">Rekorlar</h3><dl class="rec">${rec.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`;
+ {const L=asc.length;const ar=all.filter(s=>!s.guest&&s.m>0&&s.fi>=0).map(s=>({s,el:L-s.fi,r:s.m/(L-s.fi)})).sort((x,y)=>y.r-x.r||y.s.m-x.s.m||x.s.name.localeCompare(y.s.name,'tr'));
+  if(ar.length)h+=`<section class="kbox"><h3 class="kh">Katılım oranı</h3><p class="ps">İlk geldiği maçtan bu yana oynanan maçların yüzde kaçına geldi</p><div class="att">${ar.map(({s,el,r})=>`<div class="ar"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button><span class="bar"><i style="width:${(r*100).toFixed(1)}%"></i></span><span class="apc">%${Math.round(r*100)} <small>${s.m}/${el}</small></span></div>`).join('')}</div></section>`;}
  const cols=asc.slice(-12),rows=all.slice().sort((x,y)=>x.guest-y.guest||x.name.localeCompare(y.name,'tr'));
  const dd=m=>{const p=String(m.date||'').split('-');return p.length===3?`${+p[2]}.${+p[1]}`:''};
  h+=`<section class="kbox"><h3 class="kh">Katılım takvimi</h3><p class="ps">Son ${cols.length} maç · dolu kutu: o maça geldi</p><div class="scroll"><table class="cal"><thead><tr><th></th>${cols.map(m=>`<th>${dd(m)}</th>`).join('')}</tr></thead><tbody>`+
