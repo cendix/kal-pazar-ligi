@@ -515,7 +515,7 @@ const BADGES=[
  {id:'gunes',n:'Güneşli',d:'Açık havada 3 maç kazandı.',ic:'sun',c:'#e0a106',t:s=>s.sun>=3},
  {id:'hattrick',n:'Hat-trick',d:'Bir maçta 3 gol attı.',ic:'ball3',c:'#c2185b',t:s=>s.ht>=1},
  {id:'golseri',n:'Golcü serisi',d:'Art arda 3 maçta gol attı.',ic:'ball',c:'#1f8a4c',t:s=>s.gbs>=3},
- {id:'fark',n:'Fark attı',d:'4 ve üzeri farkla kazanan takımdaydı.',ic:'bolt',c:'#b7791f',t:s=>s.big>=1},
+ {id:'fark',n:'Fark attı',d:'5 ve üzeri farkla kazanan takımdaydı.',ic:'bolt',c:'#b7791f',t:s=>s.big>=1},
  {id:'g20',n:"20'ler kulübü",d:'Toplam 20 gol attı.',ic:'#20',c:'#1f8a4c',t:s=>s.goals>=20},
  {id:'g50',n:"50'ler kulübü",d:'Toplam 50 gol attı.',ic:'#50',c:'#0b5d63',t:s=>s.goals>=50},
  {id:'g100',n:"100'ler kulübü",d:'Toplam 100 gol attı.',ic:'#100',c:'#975a16',t:s=>s.goals>=100},
@@ -556,7 +556,7 @@ function compute2(){
    s.cf=(r==='w'&&Math.abs(sa-sb)>=3)?s.cf+1:0;s.ck=(A.includes(s.id)?sb:sa)<3?s.ck+1:0;
    if(r==='w'&&s.pw>=2&&s.cw===s.pw+1)pbw.push([s.name,s.cw]);s.bw=Math.max(s.bw,s.cw);s.bu=Math.max(s.bu,s.cu);
    {const gg=+(m.g||{})[s.id]||0;s.gsc=gg>0?s.gsc+1:0;s.gbs=Math.max(s.gbs,s.gsc);if(gg>=3)s.rht++;if(gg>=2&&gg<3&&gg>s.pbg&&s.pbg>=1)pbg.push([s.name,gg]);s.pbg=Math.max(s.pbg,gg);s.rg+=gg;if((A.includes(s.id)?sb:sa)===0){s.rcs++;s.cs++}}
-   if(r==='w'){if(w.k==='acik')s.sun++;if(w.k==='yagmur')s.rain++;if(w.t!==''&&w.t!=null&&!isNaN(+w.t)&&+w.t<=5)s.cold++;if(Math.abs(sa-sb)>=4)s.big++}
+   if(r==='w'){if(w.k==='acik')s.sun++;if(w.k==='yagmur')s.rain++;if(w.t!==''&&w.t!=null&&!isNaN(+w.t)&&+w.t<=5)s.cold++;if(Math.abs(sa-sb)>=5)s.big++}
    const opp=A.includes(s.id)?B:A;opp.forEach(j=>{const q=s.vs[j]||(s.vs[j]={n:0,w:0,d:0});q.n++;if(r==='w')q.w++;if(r==='d')q.d++});
   });
   const seen=new Set();[[A,sa>sb],[B,sb>sa]].forEach(([T,won])=>{for(let x=0;x<T.length;x++)for(let y=x+1;y<T.length;y++){const k=[T[x],T[y]].sort().join('|');seen.add(k);PAIR[k]=won?(PAIR[k]||0)+1:0}});
