@@ -103,11 +103,16 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .pc .st b{display:block;font-size:17px}
 
 .addrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
-.addrow label{flex:1 1 200px}
+.addrow>label{flex:1 1 200px}
 .chk{flex-direction:row;display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:var(--ink);cursor:pointer}
 .chk input{width:22px;height:22px;min-height:0;accent-color:var(--bib)}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--bib);color:#fff;margin-left:6px;vertical-align:middle}
 .pc .tag{margin:0;align-self:flex-start}
+.poss{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}
+.pchk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;cursor:pointer;color:var(--ink);font-size:15px;background:var(--bg);user-select:none}
+.pchk input{position:absolute;opacity:0;width:1px;height:1px}
+.pchk:has(input:checked){background:var(--turf);border-color:var(--turf);color:#fff}
+.pchk:has(input:focus-visible){outline:3px solid var(--bib);outline-offset:2px}
 .away{background:var(--card);border-radius:14px;padding:14px 16px;margin:8px 0 24px}
 .away h3{font-size:20px;margin-bottom:8px}
 .away .chips .chip{cursor:pointer}.away .chip small{color:var(--mut);margin-left:6px}
@@ -145,7 +150,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .mates li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
 .sec{font-size:14px;color:var(--mut);margin:14px 0 0;font-weight:600}
 .edit{display:flex;flex-wrap:wrap;gap:10px;align-items:end;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
-.edit label{flex:1 1 160px}
+.edit>label{flex:1 1 160px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#13241a;color:#fff;padding:10px 18px;border-radius:10px;z-index:40;font-weight:500;max-width:90vw}
 .toast:empty{display:none}
 @media(max-width:600px){
@@ -186,7 +191,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
   <header><div><h2>Oyuncular</h2><p>Form, son 5 maça bakar: galibiyet 3, beraberlik 1 sayılır. Kötü geçen birkaç pazar, birkaç iyi maçla hemen telafi olur. İsme dokununca oyuncunun detayları açılır.</p></div></header>
   <form class="addrow edo" id="addForm">
    <label>İsim<input id="pName" autocomplete="off" maxlength="40" placeholder="Örn. Emre"></label>
-   <label style="flex:0 1 170px">Mevki<select id="pPos"></select></label>
+   <p class="ps" style="flex:1 1 100%;margin:2px 0 -4px">Mevki (birden fazla seçebilirsin)</p><div class="poss" id="pPos" role="group" aria-label="Mevki"></div>
    <label class="chk"><input type="checkbox" id="pGuest"> Misafir</label>
    <button class="btn bib" type="submit">Oyuncu ekle</button>
   </form>
@@ -227,7 +232,11 @@ const VIEWER=!!document.querySelector('meta[name=kal-mode][content=viewer]');
 let GH=null,ghSave=null,ghChain=Promise.resolve();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mkid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const POS={her:'Her yer',kal:'Kaleci',def:'Defans',ort:'Orta saha',for:'Forvet'};
+const POS={kal:'Kaleci',def:'Defans',ort:'Orta saha',for:'Forvet'};
+const normPos=v=>(Array.isArray(v)?v:[v]).filter(k=>POS[k]);
+const posTxt=s=>s.pos.map(k=>POS[k]).join(', ');
+const posBoxes=(sel=[])=>Object.entries(POS).map(([k,v])=>`<label class="pchk"><input type="checkbox" value="${k}" ${sel.includes(k)?'checked':''}>${v}</label>`).join('');
+const posVal=el=>[...el.querySelectorAll('input:checked')].map(i=>i.value);
 const VIEWS=['oyuncular','maclar'];
 const RES={w:'G',d:'B',l:'M'};
 let db=null,players=[],matches=[],S={},order=[],loaded={p:false,m:false},local=false;
@@ -252,7 +261,7 @@ function errMsg(e){const c=e&&e.code;return c==='quota_exceeded'?'Depolama dolu,
 
 function compute(){
  S={};
- players.forEach(p=>{S[p.id]={id:p.id,name:String(p.name||'?'),pos:POS[p.pos]?p.pos:'her',guest:!!p.guest,m:0,w:0,d:0,l:0,form:[],mates:{}}});
+ players.forEach(p=>{S[p.id]={id:p.id,name:String(p.name||'?'),pos:normPos(p.pos),guest:!!p.guest,m:0,w:0,d:0,l:0,form:[],mates:{}}});
  matches.slice().sort((x,y)=>-byNew(x,y)).forEach(m=>{
   const A=(m.a||[]).filter(i=>S[i]),B=(m.b||[]).filter(i=>S[i]);
   if(!A.length||!B.length)return;
@@ -293,7 +302,7 @@ function rLB(){
  if(!loaded.p){el.innerHTML='';return}
  if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok.</p></div>';return}
  el.innerHTML=`<div class="scroll"><table><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num hide-s">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5</th></tr></thead><tbody>`+
- order.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ps">${POS[s.pos]}</span></td>
+ order.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ps">${posTxt(s)}</span></td>
   <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num hide-s">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
   <td class="hide-s">${s.m?formHTML(s.form,5):'<span class="ps">henüz oynamadı</span>'}</td></tr>`).join('')+'</tbody></table></div>';
 }
@@ -308,7 +317,7 @@ function rCards(){
  if(!loaded.p){el.innerHTML='';return}
  if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok. Yukarıdan ekle ya da toplu ekle\'yi kullan.</p></div>';return}
  el.innerHTML='<div class="cards">'+order.map(s=>`<button class="pc ${tier(s)}" data-p="${esc(s.id)}" aria-label="${esc(s.name)} kartı">
-  <span class="r">${FL[fk(s)]}</span><span class="p">${POS[s.pos]}</span>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ini">${esc(ini(s.name))}</span>
+  <span class="r">${FL[fk(s)]}</span><span class="p">${posTxt(s)}</span>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ini">${esc(ini(s.name))}</span>
   <span class="n">${esc(s.name)}</span><span class="st"><span><b>${s.m}</b>maç</span><span><b>${pct(s)}</b>galibiyet</span></span><span style="text-align:center;min-height:22px">${s.m?formHTML(s.form,5):''}</span></button>`).join('')+'</div>';
 }
 
@@ -338,12 +347,12 @@ function rDetail(){
  const ms=Object.entries(s.mates).filter(([j,q])=>S[j]&&q.n>=2).map(([j,q])=>({j,n:q.n,p:q.w/q.n})).sort((x,y)=>y.p-x.p||y.n-x.n);
  const li=o=>`<li><span>${esc(nameOf(o.j))}</span><span>${o.n} maçta %${Math.round(o.p*100)}</span></li>`;
  ov.innerHTML=`<div class="ov" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.name)}">
-  <div class="sh"><div style="flex:1"><h2>${esc(s.name)}</h2><span class="ps">${POS[s.pos]}</span>${s.guest?'<span class="tag">Misafir</span>':''} ${flHTML(s)}</div><button class="btn ghost" data-close="1" aria-label="Kapat">Kapat</button></div>
+  <div class="sh"><div style="flex:1"><h2>${esc(s.name)}</h2><span class="ps">${posTxt(s)}</span>${s.guest?'<span class="tag">Misafir</span>':''} ${flHTML(s)}</div><button class="btn ghost" data-close="1" aria-label="Kapat">Kapat</button></div>
   <div class="grid4"><div><b>${s.m}</b>maç</div><div><b>${s.w}-${s.d}-${s.l}</b>G-B-M</div><div><b>${pct(s)}</b>galibiyet</div></div>
   ${s.m?`<p class="sec">Son maçlar</p><div style="margin:6px 0 4px">${formHTML(s.form,10)}</div>`:'<p class="hint">Henüz maç oynamadı.</p>'}
   ${ms.length?`<p class="sec">En iyi anlaştığı takım arkadaşları</p><ul class="mates">${ms.slice(0,3).map(li).join('')}</ul>`+(ms.length>3?`<p class="sec">Birlikte en çok zorlandıkları</p><ul class="mates">${ms.slice(-2).reverse().map(li).join('')}</ul>`:''):s.m?'<p class="hint">Takım arkadaşı istatistiği için aynı kişiyle en az 2 maç gerekiyor.</p>':''}
   <div class="edo"><p class="sec" style="margin-top:18px">Oyuncuyu düzenle</p><form class="edit" id="editForm" style="margin-top:8px"><label>İsim<input id="eName" maxlength="40" value="${esc(s.name)}"></label>
-  <label style="flex:0 1 150px">Mevki<select id="ePos">${Object.entries(POS).map(([k,v])=>`<option value="${k}" ${k===s.pos?'selected':''}>${v}</option>`).join('')}</select></label>
+  <p class="ps" style="flex:1 1 100%;margin:2px 0 -4px">Mevki</p><div class="poss" id="ePos" role="group" aria-label="Mevki">${posBoxes(s.pos)}</div>
   <label class="chk"><input type="checkbox" id="eGuest" ${s.guest?'checked':''}> Misafir</label><button class="btn" type="submit">Kaydet</button><button class="btn ghost red" type="button" id="delP">${armed==='p'+s.id?'Emin misin? Sil':'Oyuncuyu sil'}</button></form>
   ${armed==='p'+s.id&&s.m?'<p class="hint">Silinirse oynadığı maçlar istatistiklerden de düşer.</p>':''}</div>
  </div></div>`;
@@ -376,13 +385,14 @@ function route(){
  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 }
 
-$('#pPos').innerHTML=Object.entries(POS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#pPos').innerHTML=posBoxes();
 $('#mDate').value=sunday();
 window.addEventListener('hashchange',route);
 route();
 
 $('#addForm').addEventListener('submit',async e=>{e.preventDefault();if(ro)return;const n=$('#pName').value;if(!n.trim())return;
- if(await addPlayer(n,$('#pPos').value,$('#pGuest').checked)){$('#pName').value='';$('#pGuest').checked=false;$('#pName').focus();toast(n.trim()+' eklendi.')}});
+ const ps=posVal($('#pPos'));if(!ps.length){toast('En az bir mevki seç.');return}
+ if(await addPlayer(n,ps,$('#pGuest').checked)){$('#pName').value='';$('#pPos').innerHTML=posBoxes();$('#pGuest').checked=false;$('#pName').focus();toast(n.trim()+' eklendi.')}});
 $('#mClear').addEventListener('click',()=>{sel={};$('#mErr').textContent='';rPick()});
 function resetForm(){editId=null;sel={};['#sa','#sb','#wK','#wT'].forEach(q=>$(q).value='');$('#mDate').value=sunday();$('#mErr').textContent='';
  $('#mTitle').textContent='Maç gir';$('#mSave').textContent='Maçı kaydet';$('#mCancel').hidden=true;rPick();rMatches()}
@@ -417,7 +427,8 @@ document.addEventListener('click',async e=>{
 document.addEventListener('submit',async e=>{if(e.target.id!=='editForm')return;e.preventDefault();if(ro)return;
  const n=$('#eName').value.trim().slice(0,40),p=players.find(x=>x.id===openId);if(!n||!p)return;
  if(n.toLocaleLowerCase('tr')!==String(p.name).toLocaleLowerCase('tr')&&exists(n)){toast(n+' zaten listede.');return}
- if(await put('players',p.id,{name:n,pos:$('#ePos').value,guest:$('#eGuest').checked,ts:p.ts||Date.now()}))toast('Kaydedildi.')});
+ const ps=posVal($('#ePos'));if(!ps.length){toast('En az bir mevki seç.');return}
+ if(await put('players',p.id,{name:n,pos:ps,guest:$('#eGuest').checked,ts:p.ts||Date.now()}))toast('Kaydedildi.')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId){openId=null;armed=null;$('#ov').innerHTML=''}});
 
 refresh();
