@@ -537,7 +537,7 @@ const serList=s=>{if(!s.ca)return[];const l=[];if(s.cw>=2)l.push(['flame',s.cw,s
 const miniSeries=s=>{const l=serList(s);if(!l.length)return'';return `<span class="bdg">${l.map(([ic,n,t])=>`<span class="bt sr" tabindex="0" data-tip="${t}"><svg width="18" height="18" viewBox="0 0 24 24" aria-label="${t}"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg><small>${n}</small></span>`).join('')}</span>`};
 function compute2(){
  const all=Object.values(S);REC={};
- all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1,fi:-1,cf:0,ck:0,sun:0,rht:0,gsc:0,gbs:0,rg:0,rcs:0,cs:0}));PAIR={};let RB={mg:-1,mm:-1,lo:null,hi:null,lead:null};
+ all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1,fi:-1,cf:0,ck:0,sun:0,rht:0,gsc:0,gbs:0,rg:0,rcs:0,cs:0,pbg:0,pw:0}));PAIR={};let RB={mg:-1,mm:-1,lo:null,hi:null,lead:null};
  const snap=s=>({m:s.rm,w:s.rw,ba:s.ba,bw:s.bw,bu:s.bu,rain:s.rain,cold:s.cold,big:s.big,sun:s.sun,ht:s.rht,gbs:s.gbs,goals:s.rg,cs:s.rcs,pos:s.pos});
  const quiet=['ilk','m10','m25','m50','hattrick'];
  const asc=matches.slice().sort((x,y)=>-byNew(x,y)).filter(m=>(m.a||[]).some(i=>S[i])&&(m.b||[]).some(i=>S[i]));
@@ -545,14 +545,15 @@ function compute2(){
   const res=i=>A.includes(i)?(sa>sb?'w':sa<sb?'l':'d'):(sb>sa?'w':sb<sa?'l':'d');
   const here=all.filter(s=>A.includes(s.id)||B.includes(s.id));
   const before={};here.forEach(s=>{before[s.id]=new Set(BADGES.filter(b=>b.t(snap(s))).map(b=>b.id))});
-  const deb=[],ret=[],mil=[];
+  const deb=[],ret=[],mil=[],pbw=[],pbg=[],gBefore={};all.forEach(x=>gBefore[x.id]=x.rg);
   here.forEach(s=>{if(s.li<0&&mi>0)deb.push(s.name);else if(s.li>=0&&mi-s.li-1>=3)ret.push([s.name,mi-s.li-1]);s.li=mi;if(s.fi<0)s.fi=mi;s.rm++;if(res(s.id)==='w')s.rw++;if([10,25,50,100].includes(s.rm))mil.push([s.name,s.rm])});
   all.forEach(s=>{if(!A.includes(s.id)&&!B.includes(s.id)){s.ca=0;return}
    s.ca++;s.ba=Math.max(s.ba,s.ca);const r=res(s.id);s.ga+=A.includes(s.id)?sb:sa;
+   if(r!=='w'&&s.cw>0)s.pw=Math.max(s.pw,s.cw);
    if(r==='w'){s.cw++;s.cu++}else if(r==='d'){s.cw=0;s.cu++}else{s.cw=0;s.cu=0}
    s.cf=(r==='w'&&Math.abs(sa-sb)>=3)?s.cf+1:0;s.ck=(A.includes(s.id)?sb:sa)<3?s.ck+1:0;
-   s.bw=Math.max(s.bw,s.cw);s.bu=Math.max(s.bu,s.cu);
-   {const gg=+(m.g||{})[s.id]||0;s.gsc=gg>0?s.gsc+1:0;s.gbs=Math.max(s.gbs,s.gsc);if(gg>=3)s.rht++;s.rg+=gg;if((A.includes(s.id)?sb:sa)===0){s.rcs++;s.cs++}}
+   if(r==='w'&&s.pw>=2&&s.cw===s.pw+1)pbw.push([s.name,s.cw]);s.bw=Math.max(s.bw,s.cw);s.bu=Math.max(s.bu,s.cu);
+   {const gg=+(m.g||{})[s.id]||0;s.gsc=gg>0?s.gsc+1:0;s.gbs=Math.max(s.gbs,s.gsc);if(gg>=3)s.rht++;if(gg>=2&&gg<3&&gg>s.pbg&&s.pbg>=1)pbg.push([s.name,gg]);s.pbg=Math.max(s.pbg,gg);s.rg+=gg;if((A.includes(s.id)?sb:sa)===0){s.rcs++;s.cs++}}
    if(r==='w'){if(w.k==='acik')s.sun++;if(w.k==='yagmur')s.rain++;if(w.t!==''&&w.t!=null&&!isNaN(+w.t)&&+w.t<=5)s.cold++;if(Math.abs(sa-sb)>=4)s.big++}
    const opp=A.includes(s.id)?B:A;opp.forEach(j=>{const q=s.vs[j]||(s.vs[j]={n:0,w:0,d:0});q.n++;if(r==='w')q.w++;if(r==='d')q.d++});
   });
@@ -568,12 +569,17 @@ function compute2(){
   Object.keys(sg).forEach(k=>out.push(`${andList(sg[k])} ${k.slice(1)} maçtır ${k[0]==='w'?'kazanıyor':'yenilmiyor'}.`));
   const fg={};here.forEach(s=>{if(s.cf>=2)(fg[s.cf]=fg[s.cf]||[]).push(s.name)});Object.keys(fg).forEach(k=>out.push(`${andList(fg[k])} ${k} maçtır farklı kazanıyor.`));
   here.filter(s=>s.pos.includes('kal')&&s.ck>=3).forEach(s=>out.push(`Kale bekçisi ${s.name}: takımı ${s.ck} maçtır 3'ten az gol yiyor.`));
+  pbg.forEach(([n,g])=>out.push(`${n} ilk kez bir maçta ${g} gol attı.`));
+  pbw.forEach(([n,c])=>out.push(`${n} kişisel rekorunu kırdı: ${c} maçlık galibiyet serisi.`));
   duoGroups().forEach(({v,ids})=>out.push(`${andList(ids.map(nameOf))} ${v} maçtır aynı takımda birlikte kazanıyor.`));
   const bl=[];BADGES.filter(b=>!quiet.includes(b.id)).forEach(b=>{const ws=here.filter(s=>b.t(snap(s))&&!before[s.id].has(b.id)).map(s=>s.name);if(ws.length)bl.push(`Bu maçla “${b.n}” rozetini ilk kez kazananlar: ${andList(ws)}.`)});
   {const tg=sa+sb,mm=Math.abs(sa-sb);if(mi>0&&tg>RB.mg)out.push(`Ligin en gollü maçı oldu: ${tg} gol!`);if(mi>0&&mm>RB.mm&&mm>0)out.push(`Ligin en farklı skoru kırıldı: ${mm} fark!`);RB.mg=Math.max(RB.mg,tg);RB.mm=Math.max(RB.mm,mm);
    if(w.t!==''&&w.t!=null&&!isNaN(+w.t)){const t=+w.t;if(RB.lo!==null&&t<RB.lo)out.push(`Bugüne kadarki en soğuk maç (${Math.round(t)}°C).`);if(RB.hi!==null&&t>RB.hi)out.push(`Bugüne kadarki en sıcak maç (${Math.round(t)}°C).`);RB.lo=RB.lo===null?t:Math.min(RB.lo,t);RB.hi=RB.hi===null?t:Math.max(RB.hi,t)}
    const mx=Math.max(0,...all.map(x=>x.rg)),ld=all.filter(x=>x.rg===mx&&mx>0);const lid=ld.length===1?ld[0].id:null;
-   if(lid&&lid!==RB.lead&&here.some(x=>x.id===lid))out.push(`${nameOf(lid)} ${mx} golle gol krallığında zirveye yerleşti.`);if(ld.length===1)RB.lead=lid;else if(!ld.length)RB.lead=null}
+   if(lid&&lid!==RB.lead&&here.some(x=>x.id===lid))out.push(`${nameOf(lid)} ${mx} golle gol krallığında zirveye yerleşti.`);
+   else if(lid){const L=S[lid];here.filter(x=>x.id!==lid&&x.rg>gBefore[x.id]&&mx-x.rg>=1&&mx-x.rg<=2&&(gBefore[lid]-gBefore[x.id])>(mx-x.rg)).forEach(x=>out.push(`${x.name} gol krallığında lider ${L.name} ile arayı ${mx-x.rg} gole indirdi.`))}
+   {let bp=null;A.forEach(i=>B.forEach(j=>{const q=S[i].vs[j];if(q&&q.n>=3&&(!bp||q.n>bp.n))bp={i,j,n:q.n,w:q.w,l:q.n-q.w-q.d}}));
+    if(bp){const [x,y,wx,wy]=bp.w>=bp.l?[bp.i,bp.j,bp.w,bp.l]:[bp.j,bp.i,bp.l,bp.w];out.push(`${nameOf(bp.i)} ile ${nameOf(bp.j)} ${bp.n}. kez karşı karşıya geldi; ${wx===wy?`aralarında durum ${wx}–${wy} eşit`:`${nameOf(x)} ${wx}–${wy} önde`}.`)}}if(ld.length===1)RB.lead=lid;else if(!ld.length)RB.lead=null}
   out.push(...bl);REC[m.id]=out;
  });
  all.forEach(s=>{s.badges=BADGES.filter(b=>b.t(s))});
