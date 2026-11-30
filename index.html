@@ -142,6 +142,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .stp button{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-size:18px;font-weight:700;cursor:pointer;color:var(--ink)}.stp button:disabled{opacity:.35;cursor:default}
 .stp b{min-width:18px;text-align:center;font-variant-numeric:tabular-nums}.stp.kk{margin-left:6px}.stp.kk button{width:28px;height:28px;font-size:15px}
 .gl{margin:6px 0 0;font-size:13px;color:var(--ink);font-weight:600}
+.gl.gw{color:#fff;margin:2px 0 0;max-width:34ch}
 .ser li.off{opacity:.5}.ser li.off svg{filter:grayscale(1)}.ser .sd{color:var(--mut);font-size:13px;margin:1px 0 0}
 .scs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sc{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:14px}.sc b{background:var(--ink);color:var(--bg);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}.sc .nm{font-size:14px;text-decoration:none}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -387,9 +388,9 @@ function rTop(){
  const last=matches.slice().sort(byNew)[0];
  if(!last){b.innerHTML=`<div class="empty-b"><p class="cd">Henüz maç yok</p><p style="margin:0">${players.length?'İlk pazarın skorunu gir, tablo kendini kursun.':'Önce oyuncuları ekle, sonra ilk maçı gir.'}</p><a class="btn bib edo" style="display:inline-grid;place-items:center;text-decoration:none" href="#${players.length?'maclar':'oyuncular'}">${players.length?'Maç gir':'Oyuncu ekle'}</a></div>`;return}
  const names=ids=>(ids||[]).map(nameOf).filter(Boolean).map(esc).join(', ');
- b.innerHTML=`<div class="side a"><span class="tn">Takım 1</span><span class="big">${+last.sa||0}</span><span class="who">${names(last.a)}</span></div>
+ b.innerHTML=`<div class="side a"><span class="tn">Takım 1</span><span class="big">${+last.sa||0}</span><span class="who">${names(last.a)}</span>${scorers(last,'a').replace('class="gl"','class="gl gw"')}</div>
   <div class="mid"><span>Son maç</span><b>${esc(fmtD(last.date))}</b>${wxTxt(last)?`<span>${esc(wxTxt(last))}</span>`:''}</div>
-  <div class="side b"><span class="tn">Takım 2</span><span class="big">${+last.sb||0}</span><span class="who">${names(last.b)}</span></div>
+  <div class="side b"><span class="tn">Takım 2</span><span class="big">${+last.sb||0}</span><span class="who">${names(last.b)}</span>${scorers(last,'b').replace('class="gl"','class="gl gw"')}</div>
 `;
 }
 
