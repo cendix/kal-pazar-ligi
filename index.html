@@ -202,7 +202,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .sbb{background:none;border:1px solid rgba(255,255,255,.25);color:#e8f1ea;border-radius:8px;min-height:32px;padding:0 10px;margin-left:6px;cursor:pointer;font:inherit;font-size:13px}.sbb.red{color:#ff8a70}
 .sbrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin-top:10px}
 .sbt{font-family:"Barlow Condensed";font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
-.sbt.t1{justify-content:flex-end}.sbt.t1::after,.sbt.t2::before{content:"";width:6px;height:26px;border-radius:2px;background:var(--bib)}.sbt.t2::before{background:var(--t2)}
+.sbt.t1{justify-content:flex-end}.sbt.t1::after,.sbt.t2::before{display:none;content:"";width:6px;height:26px;border-radius:2px;background:var(--bib)}.sbt.t2::before{background:var(--t2)}
 .sbt.lo{opacity:.65}
 .sbs{display:flex;gap:6px}
 .sbs i{font-style:normal;font-family:"Barlow Condensed";font-weight:700;font-size:44px;line-height:1;min-width:52px;text-align:center;padding:6px 8px 4px;background:#14261b;border:1px solid #4a7a5c;border-radius:8px;color:#ffb703;text-shadow:0 0 10px rgba(255,183,3,.55);font-variant-numeric:tabular-nums}
@@ -390,9 +390,9 @@ function rTop(){
  const last=matches.slice().sort(byNew)[0];
  if(!last){b.innerHTML=`<div class="empty-b"><p class="cd">Henüz maç yok</p><p style="margin:0">${players.length?'İlk pazarın skorunu gir, tablo kendini kursun.':'Önce oyuncuları ekle, sonra ilk maçı gir.'}</p><a class="btn bib edo" style="display:inline-grid;place-items:center;text-decoration:none" href="#${players.length?'maclar':'oyuncular'}">${players.length?'Maç gir':'Oyuncu ekle'}</a></div>`;return}
  const names=ids=>(ids||[]).map(nameOf).filter(Boolean).map(esc).join(', ');
- b.innerHTML=`<div class="side a"><span class="tn" aria-label="Turuncu takım"></span><span class="big">${+last.sa||0}</span><span class="who">${squad(last,'a')}</span></div>
+ b.innerHTML=`<div class="side a"><span class="big">${+last.sa||0}</span><span class="who">${squad(last,'a')}</span></div>
   <div class="mid"><span>Son maç</span><span><b>${esc(fmtD(last.date))}</b>${wxTxt(last)?` · ${esc(wxTxt(last))}`:''}</span></div>
-  <div class="side b"><span class="tn" aria-label="Sarı takım"></span><span class="big">${+last.sb||0}</span><span class="who">${squad(last,'b')}</span></div>
+  <div class="side b"><span class="big">${+last.sb||0}</span><span class="who">${squad(last,'b')}</span></div>
 `;
 }
 
@@ -546,8 +546,8 @@ function compute2(){
   Object.keys(PAIR).forEach(k=>{if(!seen.has(k))PAIR[k]=0});
   const out=[];const wp=[];if(w.k==='yagmur')wp.push('yağmur altında');if(w.k==='kar')wp.push('kar altında');
   if(w.t!==''&&w.t!=null&&!isNaN(+w.t))wp.push(Math.round(+w.t)+'°C\'de');const wps=wp.length?wp.join(', ')+' ':'';
-  out.push((mi===0?'Ligin ilk maçı! ':'')+(sa===sb?`Maç ${wps}${sa}–${sb} berabere bitti.`:`${sa>sb?'Turuncular':'Sarılar'}, ${wps}${Math.max(sa,sb)}–${Math.min(sa,sb)} ${Math.abs(sa-sb)>=4?'farklı ':''}kazandı.`));
-  {const gl=Object.entries(m.g||{}).filter(([i,n])=>S[i]&&+n>0).sort((x,y)=>+y[1]-+x[1]);if(gl.length){out.push(`Golleri atanlar: ${andList(gl.map(([i,n])=>nameOf(i)+(+n>1?' x'+(+n):'')))}.`);gl.filter(([i,n])=>+n>=3).forEach(([i,n])=>out.push(`${nameOf(i)} ${+n>=4?+n+' golle':'hat-trick'} yaptı!`))}}
+  out.push((mi===0?'Ligin ilk maçı! ':'')+(sa===sb?`Maç ${wps}${sa}–${sb} berabere bitti.`:`Maç ${wps}${Math.max(sa,sb)}–${Math.min(sa,sb)} ${Math.abs(sa-sb)>=4?'farklı bir skorla ':''}bitti.`));
+  {const gl=Object.entries(m.g||{}).filter(([i,n])=>S[i]&&+n>0).sort((x,y)=>+y[1]-+x[1]);if(gl.length){gl.filter(([i,n])=>+n>=3).forEach(([i,n])=>out.push(`${nameOf(i)} ${+n>=4?+n+' golle':'hat-trick'} yaptı!`))}}
   if(deb.length)out.push(deb.length>1?`İlk maçına çıkanlar: ${andList(deb)}.`:`${deb[0]} ilk maçına çıktı.`);
   ret.forEach(([n,g])=>out.push(`${n} ${g} maç aradan sonra sahaya döndü.`));
   const mg={};mil.forEach(([n,k])=>(mg[k]=mg[k]||[]).push(n));Object.keys(mg).forEach(k=>out.push(`${andList(mg[k])} ${k}. maçına çıktı.`));
