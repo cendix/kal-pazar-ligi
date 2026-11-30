@@ -443,7 +443,7 @@ const PR={kal:0,def:1,ort:2,for:3};const prk=i=>{const p=S[i]?S[i].pos:[];return
 const sortSq=ids=>(ids||[]).filter(i=>S[i]).sort((x,y)=>prk(x)-prk(y)||nameOf(x).localeCompare(nameOf(y),'tr'));
 const gx=n=>n>1?'x'+n:'';
 const squad=(m,t)=>{const ids=sortSq(t==='a'?m.a:m.b);if(!ids.length)return '<span class="ps">silinmiş oyuncular</span>';
- return '👕 '+ids.map(i=>{const g=+(m.g||{})[i]||0,o=+(m.og||{})[i]||0;return `<span class="nw">${esc(nameOf(i))}${g?` <span class="gi">⚽${gx(g)}</span>`:''}${o?` <span class="gi kk">(kk${o>1?' x'+o:''})</span>`:''}</span>`}).join(', ')};
+ return ids.map(i=>{const g=+(m.g||{})[i]||0,o=+(m.og||{})[i]||0;return `<span class="nw">${esc(nameOf(i))}${g?` <span class="gi">${'⚽'.repeat(Math.min(g,10))}</span>`:''}${o?` <span class="gi kk">(kk${o>1?' x'+o:''})</span>`:''}</span>`}).join(', ')};
 const scorers=(m,t)=>{const mine=t==='a'?m.a||[]:m.b||[],opp=t==='a'?m.b||[]:m.a||[];
  const l=[...mine.filter(i=>S[i]&&+(m.g||{})[i]>0).map(i=>[nameOf(i),+m.g[i],0]).sort((x,y)=>y[1]-x[1]),...opp.filter(i=>S[i]&&+(m.og||{})[i]>0).map(i=>[nameOf(i),+m.og[i],1])];
  return l.length?`<p class="gl">⚽ ${l.map(([n,c,k])=>esc(n)+(c>1?' '+c:'')+(k?' (kk)':'')).join(', ')}</p>`:''};
