@@ -276,7 +276,7 @@ function compute(){
  const asc=matches.slice().sort((x,y)=>-byNew(x,y));
  Object.values(S).forEach(s=>{let last=-1;asc.forEach((m,k)=>{if((m.a||[]).includes(s.id)||(m.b||[]).includes(s.id))last=k});
   const p=players.find(x=>x.id===s.id)||{};s.miss=last>=0?asc.length-1-last:asc.filter(m=>(m.ts||0)>(p.ts||0)).length;s.never=last<0});
- order=Object.values(S).sort((x,y)=>x.guest-y.guest||(y.m>0)-(x.m>0)||y.fr-x.fr||(y.w/(y.m||1))-(x.w/(x.m||1))||x.name.localeCompare(y.name,'tr'));
+ order=Object.values(S).sort((x,y)=>y.m-x.m||(y.w/(y.m||1))-(x.w/(x.m||1))||y.fr-x.fr||x.name.localeCompare(y.name,'tr'));
 }
 const formHTML=(f,n)=>'<span class="form">'+f.slice(-n).map(r=>`<span class="f ${r}" title="${{w:'Galibiyet',d:'Beraberlik',l:'Mağlubiyet'}[r]}">${RES[r]}</span>`).join('')+'</span>';
 
