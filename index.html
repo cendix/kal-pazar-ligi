@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0b1710);--ink:light-dark(#13241a,#e8f1ea);--mut:light-dark(#56685c,#9fb3a5);
 --line:light-dark(#dce5de,#21382b);--card:light-dark(#f2f6f3,#13261b);
---turf:#1a6b3c;--chalk:#f4f8f3;--bib:#ff6a13;--win:#1f8a4c;--draw:#9aa39d;--loss:#d4452b}
+--turf:#1a6b3c;--chalk:#f4f8f3;--bib:#ff6a13;--t2:#f5c518;--win:#1f8a4c;--draw:#9aa39d;--loss:#d4452b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -54,7 +54,7 @@ label{font-size:14px;color:var(--mut);display:grid;gap:4px}
 .side{display:grid;gap:6px}.side.a{text-align:right;justify-items:end}
 .tn{font-family:"Barlow Condensed";font-weight:600;font-size:22px;display:inline-flex;align-items:center;gap:8px}
 .tn::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--bib)}
-.side.b .tn::before{background:#fff}
+.side.b .tn::before{background:var(--t2)}
 .big{font-family:"Barlow Condensed";font-weight:700;font-size:clamp(72px,14vw,132px);line-height:.85;font-variant-numeric:tabular-nums}
 .who{font-size:14px;opacity:.85;max-width:34ch}
 .mid{font-size:14px;text-align:center;opacity:.9;display:grid;gap:2px}
@@ -115,8 +115,6 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .pchk:has(input:focus-visible){outline:3px solid var(--bib);outline-offset:2px}
 .bi{vertical-align:middle;flex:none}
 .bdg{display:flex;gap:3px;align-items:center;margin-top:4px}.bdg small{font-size:12px;color:var(--mut);margin-left:2px}
-.motm{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#f6c14b,#e09a1f);color:#231a03;border-radius:16px;padding:18px 20px;margin-bottom:8px}
-.motm h3{font-size:30px}.motm-ic{flex:none;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.45);display:grid;place-items:center}
 .kh{font-size:24px;margin:26px 0 8px}
 .ser{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .ser li{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:var(--card);border-radius:12px}
@@ -137,7 +135,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .rec div{background:var(--card);border-radius:12px;padding:12px 14px}.rec dt{font-size:13px;color:var(--mut)}.rec dd{margin:2px 0 0;font-weight:600}
 .cal{width:auto;margin-top:8px}.cal th,.cal td{padding:5px 4px;border:0;text-align:center;font-size:12px;color:var(--mut);font-weight:500}
 .cal tbody th{text-align:left;padding-right:12px}.cal tbody th .nm{font-size:14px}
-.cal i{display:block;width:20px;height:20px;border-radius:5px;background:var(--card);border:1px solid var(--line);margin:auto}.cal i.on{background:var(--turf);border-color:var(--turf)}
+.cal i{display:block;width:20px;height:20px;border-radius:5px;background:var(--card);border:1px solid var(--line);margin:auto}.cal i.a{background:var(--bib);border-color:var(--bib)}.cal i.b{background:var(--t2);border-color:var(--t2)}
 .away{background:var(--card);border-radius:14px;padding:14px 16px;margin:8px 0 24px}
 .away h3{font-size:20px;margin-bottom:8px}
 .away .chips .chip{cursor:pointer}.away .chip small{color:var(--mut);margin-left:6px}
@@ -145,7 +143,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:500}
 .chip.a{background:var(--bib);border-color:var(--bib);color:#fff}
-.chip.b{background:var(--turf);border-color:var(--turf);color:#fff}
+.chip.b{background:var(--t2);border-color:var(--t2);color:#231a03}
 .chip.on{background:var(--turf);border-color:var(--turf);color:#fff}
 .hint{font-size:14px;color:var(--mut);margin:8px 0 0}
 .mform{display:grid;gap:18px;background:var(--card);border-radius:16px;padding:clamp(16px,3vw,24px);margin-bottom:32px}
@@ -157,7 +155,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .mi .d{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);gap:10px;flex-wrap:wrap}
 .mi .s{font-family:"Barlow Condensed";font-weight:700;font-size:34px;line-height:1;white-space:nowrap;margin-top:-4px}
 .mi .ta{text-align:right}.mi .tl{font-size:14px}
-.mi .tl b{display:block;font-size:15px}
+.mi .tl b{display:flex;align-items:center;gap:6px;font-size:15px}.mi .ta b{justify-content:flex-end}
+.mi .tl b::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--bib);flex:none}.mi .tl b.t2::before{background:var(--t2)}
 .mi .win b{color:var(--win)}
 
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -227,7 +226,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
  </section>
 
  <section id="v-maclar" hidden>
-  <header class="edo"><div><h2 id="mTitle">Maç gir</h2><p>Oyuncuya bir kez dokun: Takım 1 (turuncu). İki kez: Takım 2 (yeşil). Üçüncüde kadrodan çıkar.</p></div></header>
+  <header class="edo"><div><h2 id="mTitle">Maç gir</h2><p>Oyuncuya bir kez dokun: Takım 1 (turuncu). İki kez: Takım 2 (sarı). Üçüncüde kadrodan çıkar.</p></div></header>
   <form class="mform edo" id="mForm">
    <label style="max-width:220px">Tarih<input type="date" id="mDate"></label>
    <div><div class="chips" id="pick"></div><p class="hint" id="pickInfo"></p></div>
@@ -373,7 +372,7 @@ function rMatches(){
   <div class="d"><span>${esc(fmtD(m.date))}${wxTxt(m)?' · '+esc(wxTxt(m)):''}</span>
   <span class="edo"><button class="btn ghost" style="min-height:36px" data-editm="${esc(m.id)}">Düzenle</button>
   <button class="btn ghost red" style="min-height:36px" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></span></div>
-  <div class="tl ta ${sa>sb?'win':''}"><b>Takım 1</b>${names(m.a)}</div><div class="s">${sa} – ${sb}</div><div class="tl ${sb>sa?'win':''}"><b>Takım 2</b>${names(m.b)}</div></article>`}).join('');
+  <div class="tl ta ${sa>sb?'win':''}"><b class="t1">Takım 1</b>${names(m.a)}</div><div class="s">${sa} – ${sb}</div><div class="tl ${sb>sa?'win':''}"><b class="t2">Takım 2</b>${names(m.b)}</div></article>`}).join('');
 }
 
 function rDetail(){
@@ -441,19 +440,10 @@ const nameList=ps=>ps.map((s,i)=>`<span class="nw"><button class="nm" data-p="${
 function rBadges(asc){
  const el=$('#rz');if(!loaded.m){el.innerHTML='';return}
  const all=Object.values(S);let h='';
- const last=asc[asc.length-1];
- if(last){const mk=String(last.date||'').slice(0,7);const mon=new Date(mk+'-15T12:00:00').toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
-  const cnt={};asc.filter(m=>String(m.date||'').startsWith(mk)).forEach(m=>{const A=(m.a||[]).filter(i=>S[i]),B=(m.b||[]).filter(i=>S[i]),sa=+m.sa||0,sb=+m.sb||0;
-   [...A,...B].forEach(i=>{const c=cnt[i]||(cnt[i]={n:0,w:0});c.n++;if(A.includes(i)?sa>sb:sb>sa)c.w++})});
-  const c=Object.entries(cnt).filter(([i,c])=>c.n>=2).sort((x,y)=>y[1].w/y[1].n-x[1].w/x[1].n||y[1].w-x[1].w||y[1].n-x[1].n);
-  const top=c.length?c.filter(([i,q])=>q.w/q.n===c[0][1].w/c[0][1].n&&q.w===c[0][1].w&&q.n===c[0][1].n):[];
-  h+=`<div class="motm"><div class="motm-ic"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">${IC.star.replace('#fff','#13241a')}</svg></div><div><p class="ps" style="color:inherit;opacity:.8">Ayın oyuncusu · ${esc(mon)}</p>`+
-   (top.length?`<h3>${top.map(([i])=>esc(nameOf(i))).join(' & ')}</h3><p style="margin:2px 0 0">${top[0][1].n} maçta ${top[0][1].w} galibiyet</p>`:`<h3>Henüz belli değil</h3><p style="margin:2px 0 0">Bu ay en az 2 maç oynayan biri çıkınca burada görünecek.</p>`)+`</div></div>`;
- }
  const g={};const add=(s,ic,t,sc)=>{const k=ic+t;(g[k]||(g[k]={ic,t,sc,ps:[]})).ps.push(s)};
  all.forEach(s=>{if(!s.ca)return;if(s.cw>=2)add(s,'flame',s.cw+' maçtır kazanıyor',s.cw*10+2);else if(s.cu>=3)add(s,'shield',s.cu+' maçtır yenilmiyor',s.cu*9+1);if(s.ca>=3)add(s,'cal',s.ca+' maçtır kaçırmadı',s.ca*8)});
  const ser=Object.values(g).sort((x,y)=>y.sc-x.sc).slice(0,8);
- h+=`<h3 class="kh">Devam eden seriler</h3>`+(ser.length?`<ul class="ser">${ser.map(({ic,t,ps})=>`<li><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${ic==='flame'?'#e8590c':ic==='shield'?'#0b5d63':'#6b46c1'}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg><div><b>${t}</b><p>${nameList(ps)}</p></div></li>`).join('')}</ul>`:`<p class="hint">Şu an devam eden bir seri yok. 2 maç üst üste kazanan, 3 maç yenilmeyen ya da 3 maç kaçırmayan burada görünür.</p>`);
+ h+=`<h3 class="kh" style="margin-top:0">Devam eden seriler</h3>`+(ser.length?`<ul class="ser">${ser.map(({ic,t,ps})=>`<li><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${ic==='flame'?'#e8590c':ic==='shield'?'#0b5d63':'#6b46c1'}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg><div><b>${t}</b><p>${nameList(ps)}</p></div></li>`).join('')}</ul>`:`<p class="hint">Şu an devam eden bir seri yok. 2 maç üst üste kazanan, 3 maç yenilmeyen ya da 3 maç kaçırmayan burada görünür.</p>`);
  h+=`<h3 class="kh">Tüm rozetler</h3><div class="bgrid">`+BADGES.map(b=>{const who=all.filter(s=>s.badges.includes(b));return `<div class="bc ${who.length?'':'off'}">${bIcon(b,40)}<div><b>${b.n}</b><p>${b.d}</p>${who.length?`<p class="who2">${nameList(who)}</p>`:'<p class="who2 ps">Henüz kimse almadı</p>'}</div></div>`}).join('')+'</div>';
  el.innerHTML=h;
 }
@@ -476,10 +466,10 @@ function rKulis(asc){
  const wx=asc.filter(m=>m.w&&m.w.t!==''&&m.w.t!=null&&!isNaN(+m.w.t));
  if(wx.length){const lo=wx.reduce((a,m)=>+m.w.t<+a.w.t?m:a),hi=wx.reduce((a,m)=>+m.w.t>+a.w.t?m:a);rec.push(['En soğuk maç',`${Math.round(+lo.w.t)}°C · ${esc(fmtD(lo.date))}`]);if(hi!==lo)rec.push(['En sıcak maç',`${Math.round(+hi.w.t)}°C · ${esc(fmtD(hi.date))}`])}
  h+=`<section class="kbox"><h3 class="kh">Rekorlar</h3><dl class="rec">${rec.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`;
- const cols=asc.slice(-12),rows=all.filter(s=>!s.guest).sort((x,y)=>x.name.localeCompare(y.name,'tr'));
+ const cols=asc.slice(-12),rows=all.slice().sort((x,y)=>x.guest-y.guest||x.name.localeCompare(y.name,'tr'));
  const dd=m=>{const p=String(m.date||'').split('-');return p.length===3?`${+p[2]}.${+p[1]}`:''};
- h+=`<section class="kbox"><h3 class="kh">Katılım takvimi</h3><p class="ps">Son ${cols.length} maç · dolu kutu: o maça geldi</p><div class="scroll"><table class="cal"><thead><tr><th></th>${cols.map(m=>`<th>${dd(m)}</th>`).join('')}</tr></thead><tbody>`+
-  rows.map(s=>`<tr><th><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button></th>${cols.map(m=>{const r=(m.a||[]).includes(s.id)?'a':(m.b||[]).includes(s.id)?'b':'';return `<td><i class="${r?'on':''}" title="${r?'Geldi':'Gelmedi'}"></i></td>`}).join('')}</tr>`).join('')+'</tbody></table></div></section>';
+ h+=`<section class="kbox"><h3 class="kh">Katılım takvimi</h3><p class="ps">Son ${cols.length} maç · turuncu: Takım 1, sarı: Takım 2, boş: gelmedi</p><div class="scroll"><table class="cal"><thead><tr><th></th>${cols.map(m=>`<th>${dd(m)}</th>`).join('')}</tr></thead><tbody>`+
+  rows.map(s=>`<tr><th><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?' <small class="ps" style="display:inline">misafir</small>':''}</th>${cols.map(m=>{const r=(m.a||[]).includes(s.id)?'a':(m.b||[]).includes(s.id)?'b':'';return `<td><i class="${r}" title="${r==='a'?'Takım 1':r==='b'?'Takım 2':'Gelmedi'}"></i></td>`}).join('')}</tr>`).join('')+'</tbody></table></div></section>';
  el.innerHTML=h;
 }
 
