@@ -165,7 +165,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .mi>.tl{padding:0 16px}
 .mi>.rcp{margin:12px 14px 0}
 .sb{grid-column:1/-1;background:#0f1d15;color:#e8f1ea;padding:12px 14px 16px;margin-bottom:6px;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px);background-size:100% 4px}
-.sbtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#9fb3a5}
+.sbtop{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;color:#9fb3a5;text-align:center}.sbtop b{color:#e8f1ea;font-size:14px;font-weight:600}
+.sbed{display:flex;justify-content:center;gap:6px;margin-top:12px}.sbed .sbb{margin:0}
 .sbb{background:none;border:1px solid rgba(255,255,255,.25);color:#e8f1ea;border-radius:8px;min-height:32px;padding:0 10px;margin-left:6px;cursor:pointer;font:inherit;font-size:13px}.sbb.red{color:#ff8a70}
 .sbrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin-top:10px}
 .sbt{font-family:"Barlow Condensed";font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
@@ -394,10 +395,10 @@ function rMatches(){
  const names=ids=>(ids||[]).map(nameOf).filter(Boolean).map(esc).join(', ')||'<span class="ps">silinmiş oyuncular</span>';
  el.innerHTML=matches.slice().sort(byNew).map(m=>{const sa=+m.sa||0,sb=+m.sb||0;return `<article class="mi ${editId===m.id?'ed':''}">
   <div class="sb">
-   <div class="sbtop"><span>${esc(fmtD(m.date))}${wxTxt(m)?' · '+esc(wxTxt(m)):''}</span>
-   <span class="edo"><button class="sbb" data-editm="${esc(m.id)}">Düzenle</button><button class="sbb red" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></span></div>
+   <div class="sbtop"><b>${esc(fmtD(m.date))}</b>${wxTxt(m)?`<span>${esc(wxTxt(m))}</span>`:''}</div>
    <div class="sbrow"><span class="sbt t1 ${sa<sb?'lo':''}">Takım 1</span><span class="sbs"><i>${sa}</i><i>${sb}</i></span><span class="sbt t2 ${sb<sa?'lo':''}">Takım 2</span></div>
    ${sa===sb?'<p class="sbres">Berabere</p>':''}
+   <div class="sbed edo"><button class="sbb" data-editm="${esc(m.id)}">Düzenle</button><button class="sbb red" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></div>
   </div>
   <div class="tl ta">${names(m.a)}</div><div></div><div class="tl">${names(m.b)}</div>
   ${REC[m.id]?`<div class="rcp"><p><b><svg class="mic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Maç raporu</b> ${esc(REC[m.id].join(' '))}</p><button class="btn ghost" style="min-height:36px" data-copy="${esc(m.id)}">Kopyala</button></div>`:''}</article>`}).join('');
