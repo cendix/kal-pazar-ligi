@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T12:21:50+00:00",
+ "updated": "2026-11-30T12:47:34+00:00",
  "players": [
   {
    "id": "pmx35pv9lcn0a7",
@@ -7,6 +7,7 @@
    "pos": [
     "ort"
    ],
+   "guest": false,
    "ts": 1796036430729
   },
   {
@@ -15,6 +16,7 @@
    "pos": [
     "def"
    ],
+   "guest": false,
    "ts": 1796036538978
   },
   {
@@ -23,6 +25,7 @@
    "pos": [
     "def"
    ],
+   "guest": false,
    "ts": 1796037824620
   },
   {
@@ -31,6 +34,7 @@
    "pos": [
     "def"
    ],
+   "guest": false,
    "ts": 1796037844406
   },
   {
@@ -39,116 +43,199 @@
    "pos": [
     "kal"
    ],
+   "guest": false,
    "ts": 1796037930990
   },
   {
    "id": "pmx3806uj8krby",
-   "guest": true,
    "name": "Murat (Şaban)",
    "pos": [
     "ort"
    ],
+   "guest": true,
    "ts": 1796040271531
   },
   {
    "id": "pmx380tsht2f8u",
-   "guest": false,
    "name": "Sinan",
    "pos": [
     "ort"
    ],
+   "guest": false,
    "ts": 1796040301265
   },
   {
    "id": "pmx380zhkcw70a",
-   "guest": false,
    "name": "Kayhan",
    "pos": [
     "ort"
    ],
+   "guest": false,
    "ts": 1796040308648
   },
   {
    "id": "pmx3812x5clihd",
-   "guest": false,
    "name": "Mustafa",
    "pos": [
     "for"
    ],
+   "guest": false,
    "ts": 1796040313097
   },
   {
    "id": "pmx381lo6m53qq",
-   "guest": false,
    "name": "Rasih",
    "pos": [
     "ort"
    ],
+   "guest": false,
    "ts": 1796040337398
   },
   {
    "id": "pmx382g323cogs",
-   "guest": false,
    "name": "Uğur",
    "pos": [
     "ort"
    ],
+   "guest": false,
    "ts": 1796040376814
   },
   {
    "id": "pmx382onvpz42j",
-   "guest": true,
    "name": "Murat Er",
    "pos": [
     "def"
    ],
+   "guest": true,
    "ts": 1796040387931
   },
   {
    "id": "pmx382zdzmdsxy",
-   "guest": false,
    "name": "Engin",
    "pos": [
     "def"
    ],
+   "guest": false,
    "ts": 1796040401831
   },
   {
    "id": "pmx383c81knswo",
-   "guest": false,
    "name": "Mehmet",
    "pos": [
     "kal"
    ],
+   "guest": false,
    "ts": 1796040418465
   },
   {
    "id": "pmx3846s0oaf4s",
-   "guest": false,
    "name": "Ceyhun",
    "pos": [
     "for"
    ],
+   "guest": false,
    "ts": 1796040458064
   },
   {
    "id": "pmx384jx6sd295",
-   "guest": false,
    "name": "Onur S",
    "pos": [
     "ort"
    ],
+   "guest": false,
    "ts": 1796040475098
   },
   {
    "id": "pmx3854rmiw5kt",
-   "guest": false,
    "name": "Şaban",
    "pos": [
     "def",
     "ort"
    ],
+   "guest": false,
    "ts": 1796040502114
+  },
+  {
+   "id": "pmx38qk8kf6rk1",
+   "name": "Ural",
+   "pos": [
+    "ort"
+   ],
+   "guest": true,
+   "ts": 1796041501940
+  },
+  {
+   "id": "pmx38quhj8955j",
+   "name": "Batuhan",
+   "pos": [
+    "ort",
+    "for"
+   ],
+   "guest": false,
+   "ts": 1796041515223
+  },
+  {
+   "id": "pmx38qyz38vz1z",
+   "name": "Can",
+   "pos": [
+    "ort"
+   ],
+   "guest": true,
+   "ts": 1796041521039
+  },
+  {
+   "id": "pmx38r61p06c6k",
+   "name": "Yağız",
+   "pos": [
+    "ort"
+   ],
+   "guest": false,
+   "ts": 1796041530205
+  },
+  {
+   "id": "pmx38r92ic5kdt",
+   "name": "Onur Ç",
+   "pos": [
+    "def"
+   ],
+   "guest": false,
+   "ts": 1796041534122
+  },
+  {
+   "id": "pmx38zrqa5ylye",
+   "name": "İkinci Kaleci",
+   "pos": [
+    "kal"
+   ],
+   "guest": false,
+   "ts": 1796041931554
+  },
+  {
+   "id": "pmx38zv33kmd1l",
+   "name": "Erhan",
+   "pos": [
+    "def"
+   ],
+   "guest": true,
+   "ts": 1796041935903
+  },
+  {
+   "id": "pmx3904qbpzext",
+   "name": "Hüseyin",
+   "pos": [
+    "ort"
+   ],
+   "guest": true,
+   "ts": 1796041948403
+  },
+  {
+   "id": "pmx390i1xb6yvb",
+   "name": "Hüseyin Ulaş",
+   "pos": [
+    "def"
+   ],
+   "guest": true,
+   "ts": 1796041965669
   }
  ],
  "matches": [
@@ -181,6 +268,66 @@
    "w": {
     "k": "yagmur",
     "t": 9
+   }
+  },
+  {
+   "id": "mmx38tkpmx3zdx",
+   "a": [
+    "pmx36m0viaq7v1",
+    "pmx382g323cogs",
+    "pmx36jqssavs6u",
+    "pmx380tsht2f8u",
+    "pmx380zhkcw70a",
+    "pmx38qk8kf6rk1",
+    "pmx384jx6sd295",
+    "pmx3846s0oaf4s"
+   ],
+   "b": [
+    "pmx3812x5clihd",
+    "pmx35pv9lcn0a7",
+    "pmx38qyz38vz1z",
+    "pmx38quhj8955j",
+    "pmx383c81knswo",
+    "pmx38r61p06c6k",
+    "pmx38r92ic5kdt",
+    "pmx35s6si69qag"
+   ],
+   "date": "2026-11-22",
+   "sa": 6,
+   "sb": 3,
+   "ts": 1796041642523,
+   "w": {
+    "k": "parcali",
+    "t": 12
+   }
+  },
+  {
+   "id": "mmx392eyhj9h8n",
+   "a": [
+    "pmx38zrqa5ylye",
+    "pmx382zdzmdsxy",
+    "pmx35s6si69qag",
+    "pmx3854rmiw5kt",
+    "pmx38zv33kmd1l",
+    "pmx3806uj8krby",
+    "pmx3846s0oaf4s"
+   ],
+   "b": [
+    "pmx38quhj8955j",
+    "pmx35pv9lcn0a7",
+    "pmx3904qbpzext",
+    "pmx380tsht2f8u",
+    "pmx38r92ic5kdt",
+    "pmx390i1xb6yvb",
+    "pmx36m0viaq7v1"
+   ],
+   "date": "2026-11-15",
+   "sa": 7,
+   "sb": 3,
+   "ts": 1796042054969,
+   "w": {
+    "k": "bulutlu",
+    "t": 10
    }
   }
  ]
