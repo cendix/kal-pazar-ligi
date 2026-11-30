@@ -119,8 +119,9 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .nmrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.nmrow .tag{margin:0}
 .lbt td.pn{white-space:normal;min-width:120px}
 .bt{position:relative;display:inline-flex;cursor:help;border-radius:50%}
-.bt:hover::after,.bt:focus::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#13241a;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:6;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.2)}
-.bt .bi title{display:none}.bdg small{font-size:12px;color:var(--mut);margin-left:2px}
+.bt:hover::after,.bt:focus::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:-4px;background:#13241a;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:6;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.bt .bi title{display:none}
+.bt.sr{align-items:center;gap:2px;border-radius:9px;padding-right:2px}.bt.sr small{font-size:12px;font-weight:700;color:var(--ink)}.bdg small{font-size:12px;color:var(--mut);margin-left:2px}
 .kh{font-size:24px;margin:26px 0 8px}
 .ser{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .ser li{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:var(--card);border-radius:12px}
@@ -163,7 +164,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .mi .s{font-family:"Barlow Condensed";font-weight:700;font-size:34px;line-height:1;white-space:nowrap;margin-top:-4px}
 .mi .ta{text-align:right}.mi .tl{font-size:14px}
 .rcp{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:10px;flex-wrap:wrap}
-.rcp p{margin:0;font-size:15px;flex:1 1 240px}.rcp b{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:2px}
+.rcp p{margin:0;font-size:15px;flex:1 1 240px}.rcp b{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--bib);font-weight:700;margin-bottom:4px}.rcp .mic{flex:none}
 .mi .tl b{display:flex;align-items:center;gap:6px;font-size:15px}.mi .ta b{justify-content:flex-end}
 .mi .tl b::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--bib);flex:none}.mi .tl b.t2::before{background:var(--t2)}
 .mi .win b{color:var(--win)}
@@ -345,7 +346,7 @@ function rLB(){
  if(!loaded.p){el.innerHTML='';return}
  if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok.</p></div>';return}
  el.innerHTML=`<div><table class="lbt"><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num hide-s">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5 <span class="dir">en güncel →</span></th></tr></thead><tbody>`+
- order.map(s=>`<tr><td class="pn"><span class="nmrow"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}${miniBadges(s)}</span><span class="ps">${posTxt(s)}</span></td>
+ order.map(s=>`<tr><td class="pn"><span class="nmrow"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}${miniSeries(s)}</span><span class="ps">${posTxt(s)}</span></td>
   <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num hide-s">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
   <td class="hide-s">${s.m?formHTML(s.form,5):'<span class="ps">henüz oynamadı</span>'}</td></tr>`).join('')+'</tbody></table></div>';
 }
@@ -382,7 +383,7 @@ function rMatches(){
   <span class="edo"><button class="btn ghost" style="min-height:36px" data-editm="${esc(m.id)}">Düzenle</button>
   <button class="btn ghost red" style="min-height:36px" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></span></div>
   <div class="tl ta ${sa>sb?'win':''}"><b class="t1">Takım 1</b>${names(m.a)}</div><div class="s">${sa} – ${sb}</div><div class="tl ${sb>sa?'win':''}"><b class="t2">Takım 2</b>${names(m.b)}</div>
-  ${REC[m.id]?`<div class="rcp"><p><b>Maç raporu</b> ${esc(REC[m.id].join(' '))}</p><button class="btn ghost" style="min-height:36px" data-copy="${esc(m.id)}">Kopyala</button></div>`:''}</article>`}).join('');
+  ${REC[m.id]?`<div class="rcp"><p><b><svg class="mic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Spikerden maç raporu</b> ${esc(REC[m.id].join(' '))}</p><button class="btn ghost" style="min-height:36px" data-copy="${esc(m.id)}">Kopyala</button></div>`:''}</article>`}).join('');
 }
 
 function rDetail(){
@@ -431,6 +432,9 @@ const bIcon=(b,z)=>`<svg class="bi" width="${z}" height="${z}" viewBox="0 0 24 2
 const miniBadges=s=>{const l=s.badges.filter(b=>b.id!=='ilk');if(!l.length)return'';const sh=l.slice(-4);return `<span class="bdg">${sh.map(b=>`<span class="bt" tabindex="0" data-tip="${b.n}">${bIcon(b,18)}</span>`).join('')}${l.length>4?`<span class="bt" tabindex="0" data-tip="${l.slice(0,-4).map(b=>b.n).join(', ')}"><small>+${l.length-4}</small></span>`:''}</span>`};
 let REC={};
 const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
+const SER_C={flame:'#e8590c',shield:'#0b5d63',cal:'#6b46c1'};
+const serList=s=>{if(!s.ca)return[];const l=[];if(s.cw>=2)l.push(['flame',s.cw,s.cw+' maçtır kazanıyor']);else if(s.cu>=3)l.push(['shield',s.cu,s.cu+' maçtır yenilmiyor']);if(s.ca>=3)l.push(['cal',s.ca,s.ca+' maçtır kaçırmadı']);return l};
+const miniSeries=s=>{const l=serList(s);if(!l.length)return'';return `<span class="bdg">${l.map(([ic,n,t])=>`<span class="bt sr" tabindex="0" data-tip="${t}"><svg width="18" height="18" viewBox="0 0 24 24" aria-label="${t}"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg><small>${n}</small></span>`).join('')}</span>`};
 function compute2(){
  const all=Object.values(S);REC={};
  all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1}));
@@ -458,7 +462,7 @@ function compute2(){
   const mg={};mil.forEach(([n,k])=>(mg[k]=mg[k]||[]).push(n));Object.keys(mg).forEach(k=>out.push(`${andList(mg[k])} ${k}. maçına çıktı.`));
   const sg={};here.forEach(s=>{if(s.cw>=3)(sg['w'+s.cw]=sg['w'+s.cw]||[]).push(s.name);else if(s.cu>=5)(sg['u'+s.cu]=sg['u'+s.cu]||[]).push(s.name)});
   Object.keys(sg).forEach(k=>out.push(`${andList(sg[k])} ${k.slice(1)} maçtır ${k[0]==='w'?'kazanıyor':'yenilmiyor'}.`));
-  BADGES.filter(b=>!quiet.includes(b.id)).forEach(b=>{const ws=here.filter(s=>b.t(snap(s))&&!before[s.id].has(b.id)).map(s=>s.name);if(ws.length)out.push(`Yeni rozet, ${b.n}: ${andList(ws)}.`)});
+  BADGES.filter(b=>!quiet.includes(b.id)).forEach(b=>{const ws=here.filter(s=>b.t(snap(s))&&!before[s.id].has(b.id)).map(s=>s.name);if(ws.length)out.push(`Bu maçla “${b.n}” rozetini ilk kez kazananlar: ${andList(ws)}.`)});
   REC[m.id]=out;
  });
  all.forEach(s=>{s.badges=BADGES.filter(b=>b.t(s))});
