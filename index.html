@@ -282,7 +282,7 @@ function rNext(){const d=new Date();d.setHours(12,0,0,0);const add=(7-d.getDay()
  $('#next').innerHTML=`Sonraki maç: <b>${esc(t)}</b><span class="cnt"><span class="dot"> · </span>${add===0?'bugün':add===1?'yarın':add+' gün kaldı'}</span>`}
 function rTop(){
  rNext();
- $('#counts').textContent=players.length?`${players.length} oyuncu · ${matches.length} maç`:'';
+ $('#counts').textContent=players.length?`Kayıtlı oyuncu: ${players.length} · Yapılan maç: ${matches.length}`:'';
  const b=$('#board');
  if(!loaded.p||!loaded.m){b.innerHTML='<div class="empty-b"><p class="cd">Yükleniyor…</p></div>';return}
  const last=matches.slice().sort(byNew)[0];
@@ -384,7 +384,7 @@ function route(){
 
 $('#pPos').innerHTML=Object.entries(POS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('#mDate').value=sunday();
-window.addEventListener('hashchange',()=>{route();window.scrollTo({top:document.querySelector('nav').offsetTop})});
+window.addEventListener('hashchange',route);
 route();
 
 $('#addForm').addEventListener('submit',async e=>{e.preventDefault();if(ro)return;const n=$('#pName').value;if(!n.trim())return;
