@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T21:30:06.899Z",
+ "updated": "2026-11-30T21:30:50.239Z",
  "players": [
   {
    "id": "pmx35pv9lcn0a7",
@@ -20,13 +20,14 @@
    "ts": 1796036538978
   },
   {
-   "id": "pmx36jqssavs6u",
    "name": "Doğuş Uçar",
    "pos": [
-    "def"
+    "def",
+    "for"
    ],
    "guest": false,
-   "ts": 1796037824620
+   "ts": 1796037824620,
+   "id": "pmx36jqssavs6u"
   },
   {
    "id": "pmx36k62eh1ns7",
