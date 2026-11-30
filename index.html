@@ -384,7 +384,7 @@ function rLB(){
 const tier=s=>fk(s)===4?'g':'';
 function rAway(){
  const el=$('#away');const list=Object.values(S).filter(s=>s.miss>=3&&!s.guest).sort((x,y)=>y.miss-x.miss||x.name.localeCompare(y.name,'tr'));
- el.innerHTML=list.length?`<div class="away"><h3>Bir süredir gelmeyenler</h3><div class="chips">${list.map(s=>`<button class="chip" data-p="${esc(s.id)}">${esc(s.name)}<small>${s.never?'hiç gelmedi · ':''}${s.miss} maçtır yok</small></button>`).join('')}</div><p class="hint">Son 3 ya da daha fazla maçı kaçıranlar burada görünür.</p></div>`:'';
+ el.innerHTML=list.length?`<div class="away"><h3>👀 Bir süredir gelmeyenler</h3><div class="chips">${list.map(s=>`<button class="chip" data-p="${esc(s.id)}">${esc(s.name)}<small>${s.never?'hiç gelmedi · ':''}${s.miss} maçtır yok</small></button>`).join('')}</div><p class="hint">Son 3 ya da daha fazla maçı kaçıranlar burada görünür.</p></div>`:'';
 }
 function rCards(){
  const el=$('#cards');
@@ -535,10 +535,10 @@ function rKulis(asc){
  const all=Object.values(S);let h='',g='';
  const duo=[];all.forEach(s=>Object.entries(s.mates).forEach(([j,q])=>{if(S[j]&&s.id<j&&q.n>=2)duo.push([s.id,j,q.n,q.w])}));
  duo.sort((x,y)=>y[3]/y[2]-x[3]/x[2]||y[2]-x[2]);
- h+=`<div class="kcol"><section class="kbox"><h3 class="kh">En iyi ikililer</h3><p class="ps">Aynı takımda en az 2 maç oynayanlar</p>`+(duo.length?`<ol class="kl">${duo.slice(0,5).map(([a,b,n,w])=>`<li><span>${esc(nameOf(a))} & ${esc(nameOf(b))}</span><b>${n} maçta %${Math.round(w/n*100)}</b></li>`).join('')}</ol>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section>`;
+ h+=`<div class="kcol"><section class="kbox"><h3 class="kh">🤝 En iyi ikililer</h3><p class="ps">Aynı takımda en az 2 maç oynayanlar</p>`+(duo.length?`<ol class="kl">${duo.slice(0,5).map(([a,b,n,w])=>`<li><span>${esc(nameOf(a))} & ${esc(nameOf(b))}</span><b>${n} maçta %${Math.round(w/n*100)}</b></li>`).join('')}</ol>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section>`;
  const riv=[];all.forEach(s=>Object.entries(s.vs).forEach(([j,q])=>{if(S[j]&&s.id<j)riv.push([s.id,j,q.n,q.w,q.d,q.n-q.w-q.d])}));
  riv.sort((x,y)=>y[2]-x[2]||Math.abs(x[3]-x[5])-Math.abs(y[3]-y[5]));
- h+=`<section class="kbox"><h3 class="kh">Klasik rakipler</h3><p class="ps">Karşı karşıya en çok oynayanlar</p>`+(riv.length?`<ol class="kl">${riv.slice(0,5).map(([a,b,n,w,d,l])=>`<li><span>${esc(nameOf(a))} <b class="vs">${w} – ${l}</b> ${esc(nameOf(b))}</span><b>${n} maç${d?` · ${d} beraberlik`:''}</b></li>`).join('')}</ol>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section></div>`;
+ h+=`<section class="kbox"><h3 class="kh">⚔️ Klasik rakipler</h3><p class="ps">Karşı karşıya en çok oynayanlar</p>`+(riv.length?`<ol class="kl">${riv.slice(0,5).map(([a,b,n,w,d,l])=>`<li><span>${esc(nameOf(a))} <b class="vs">${w} – ${l}</b> ${esc(nameOf(b))}</span><b>${n} maç${d?` · ${d} beraberlik`:''}</b></li>`).join('')}</ol>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section></div>`;
  const rec=[];const mlab=m=>`${+m.sa||0}–${+m.sb||0} · ${esc(fmtD(m.date))}`;
  const best=(f,lab)=>{const v=Math.max(...asc.map(f));const ms=asc.filter(m=>f(m)===v);return [lab,mlab(ms[ms.length-1])]};
  rec.push(best(m=>Math.abs((+m.sa||0)-(+m.sb||0)),'En farklı skor'));
@@ -551,18 +551,18 @@ function rKulis(asc){
  asc.forEach(m=>{const k=String(m.date||'').slice(0,7),sa=+m.sa||0,sb=+m.sb||0;const o=mo[k]||(mo[k]={n:0,g:0,d:0});o.n++;o.g+=sa+sb;o.d+=Math.abs(sa-sb)});
  const tot=Object.values(mo).reduce((a,o)=>({n:a.n+o.n,g:a.g+o.g,d:a.d+o.d}),{n:0,g:0,d:0});
  const mrow=(lab,o,cl)=>`<tr class="${cl||''}"><td>${lab}</td><td class="num">${o.n}</td><td class="num">${o.g}</td><td class="num"><b>${f1(o.g/o.n)}</b></td><td class="num"><b>${f1(o.d/o.n)}</b></td></tr>`;
- g+=`<section class="kbox"><h3 class="kh">Aylık gol istatistikleri</h3><div class="scroll"><table class="gkt mtab"><thead><tr><th>Ay</th><th class="num">Maç</th><th class="num">Gol</th><th class="num">Maç başına gol</th><th class="num">Ortalama fark</th></tr></thead><tbody>`+
+ g+=`<section class="kbox"><h3 class="kh">⚽ Aylık gol istatistikleri</h3><div class="scroll"><table class="gkt mtab"><thead><tr><th>Ay</th><th class="num">Maç</th><th class="num">Gol</th><th class="num">Maç başına gol</th><th class="num">Ortalama fark</th></tr></thead><tbody>`+
   Object.keys(mo).sort().reverse().map(k=>mrow(esc(new Date(k+'-15T12:00:00').toLocaleDateString('tr-TR',{month:'long',year:'numeric'})),mo[k])).join('')+mrow('Tüm maçlar',tot,'tot')+`</tbody></table></div></section>`;
  const gk=all.filter(s=>s.pos.includes('kal')).sort((x,y)=>y.m-x.m||(x.m?x.ga/x.m:0)-(y.m?y.ga/y.m:0)||x.name.localeCompare(y.name,'tr'));
- h+=`<section class="kbox"><h3 class="kh">Kaleciler</h3><p class="ps">Mevkisinde Kaleci olanlar · oynadığı maçlarda takımının yediği goller</p>`+(gk.length?`<div class="scroll"><table class="gkt"><thead><tr><th>Kaleci</th><th class="num">Maç</th><th class="num">Yenen gol</th><th class="num">Maç başına yenilen gol</th></tr></thead><tbody>${gk.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}</td><td class="num">${s.m}</td><td class="num">${s.m?s.ga:'–'}</td><td class="num"><b>${s.m?(s.ga/s.m).toFixed(1).replace('.',','):'–'}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Mevkisi Kaleci olan oyuncu yok.</p>')+`</section>`;
+ h+=`<section class="kbox"><h3 class="kh">🧤 Kaleciler</h3><p class="ps">Mevkisinde Kaleci olanlar · oynadığı maçlarda takımının yediği goller</p>`+(gk.length?`<div class="scroll"><table class="gkt"><thead><tr><th>Kaleci</th><th class="num">Maç</th><th class="num">Yenen gol</th><th class="num">Maç başına yenilen gol</th></tr></thead><tbody>${gk.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}</td><td class="num">${s.m}</td><td class="num">${s.m?s.ga:'–'}</td><td class="num"><b>${s.m?(s.ga/s.m).toFixed(1).replace('.',','):'–'}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Mevkisi Kaleci olan oyuncu yok.</p>')+`</section>`;
  {const fb={'Berabere':0,'1 fark':0,'2 fark':0,'3 fark':0,'4+ fark':0},sc={};
   asc.forEach(m=>{const a=+m.sa||0,b=+m.sb||0,d=Math.abs(a-b);fb[d===0?'Berabere':d>=4?'4+ fark':d+' fark']++;const k=Math.max(a,b)+'–'+Math.min(a,b);sc[k]=(sc[k]||0)+1});
   const mx=Math.max(1,...Object.values(fb)),top=Math.max(...Object.values(sc)),ts=Object.keys(sc).filter(k=>sc[k]===top);
-  g+=`<section class="kbox"><h3 class="kh">Maçlar kaç farkla bitti</h3><div class="cols">${Object.entries(fb).map(([k,v])=>`<div class="col"><b>${v}</b><i class="${k==='Berabere'?'dr':''}" style="height:${(v/mx*100).toFixed(1)}%"></i></div>`).join('')}</div><div class="colx">${Object.keys(fb).map(k=>`<span>${k}</span>`).join('')}</div>`+
+  g+=`<section class="kbox"><h3 class="kh">📊 Maçlar kaç farkla bitti</h3><div class="cols">${Object.entries(fb).map(([k,v])=>`<div class="col"><b>${v}</b><i class="${k==='Berabere'?'dr':''}" style="height:${(v/mx*100).toFixed(1)}%"></i></div>`).join('')}</div><div class="colx">${Object.keys(fb).map(k=>`<span>${k}</span>`).join('')}</div>`+
    (top>=2?`<p class="ps" style="margin-top:10px">En sık skor: <b>${ts.join(', ')}</b> · ${top} kez</p>`:'')+`</section>`;}
- g+=`<section class="kbox"><h3 class="kh">Rekorlar</h3><dl class="rec">${rec.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`;
+ g+=`<section class="kbox"><h3 class="kh">🏆 Rekorlar</h3><dl class="rec">${rec.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`;
  {const L=asc.length;const ar=all.filter(s=>!s.guest&&s.m>0&&s.fi>=0).map(s=>({s,el:L-s.fi,r:s.m/(L-s.fi)})).sort((x,y)=>y.r-x.r||y.s.m-x.s.m||x.s.name.localeCompare(y.s.name,'tr'));
-  if(ar.length)h+=`<section class="kbox"><h3 class="kh">Katılım oranı</h3><p class="ps">İlk geldiği maçtan bu yana oynanan maçların yüzde kaçına geldi</p><div class="att">${ar.map(({s,el,r})=>`<div class="ar"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button><span class="bar"><i style="width:${(r*100).toFixed(1)}%"></i></span><span class="apc">%${Math.round(r*100)} <small>${s.m}/${el}</small></span></div>`).join('')}</div></section>`;}
+  if(ar.length)h+=`<section class="kbox"><h3 class="kh">📅 Katılım oranı</h3><p class="ps">İlk geldiği maçtan bu yana oynanan maçların yüzde kaçına geldi</p><div class="att">${ar.map(({s,el,r})=>`<div class="ar"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button><span class="bar"><i style="width:${(r*100).toFixed(1)}%"></i></span><span class="apc">%${Math.round(r*100)} <small>${s.m}/${el}</small></span></div>`).join('')}</div></section>`;}
  el.innerHTML=g+h;
 }
 
