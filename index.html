@@ -128,6 +128,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .ser li{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:var(--card);border-radius:12px}
 .ser li svg{flex:none;margin-top:2px}.ser li b{font-size:16px}.ser li p{margin:2px 0 0;font-size:14px}.ser .nm{font-size:14px;text-decoration:underline;text-underline-offset:2px}
 .nw{white-space:nowrap}
+.ser li.off{opacity:.5}.ser li.off svg{filter:grayscale(1)}.ser .sd{color:var(--mut);font-size:13px;margin:1px 0 0}
+.scs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sc{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:14px}.sc b{background:var(--ink);color:var(--bg);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}.sc .nm{font-size:14px;text-decoration:none}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .bc{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
 .bc b{font-size:17px}.bc p{margin:2px 0 0;font-size:14px;color:var(--mut)}.bc .who2{color:var(--ink)}
@@ -520,12 +522,18 @@ const nameList=ps=>ps.map((s,i)=>`<span class="nw"><button class="nm" data-p="${
 function rBadges(asc){
  const el=$('#rz');if(!loaded.m){el.innerHTML='';return}
  const all=Object.values(S);let h='';
- const g={};const add=(s,ic,t,sc)=>{const k=ic+t;(g[k]||(g[k]={ic,t,sc,ps:[]})).ps.push(s)};
- all.forEach(s=>{if(!s.ca)return;if(s.cw>=2)add(s,'flame',s.cw+' maçtır kazanıyor',s.cw*10+2);else if(s.cu>=3)add(s,'shield',s.cu+' maçtır yenilmiyor',s.cu*9+1);
-  if(s.cf>=2)add(s,'bolt',s.cf+' maçtır farklı kazanıyor',s.cf*10+3);if(s.pos.includes('kal')&&s.ck>=3)add(s,'net',s.ck+' maçtır takımı 3\'ten az gol yiyor (kale bekçisi)',s.ck*9+2);if(s.ca>=3)add(s,'cal',s.ca+' maçtır kaçırmadı',s.ca*8)});
- const duos=duoGroups().map(({v,ids})=>({ic:'duo',t:v+' maçtır aynı takımda birlikte kazanıyor',sc:v*10+1,ps:ids.map(i=>S[i]),duo:ids.length===2}));
- const ser=[...Object.values(g),...duos].sort((x,y)=>y.sc-x.sc).slice(0,10);
- h+=`<h3 class="kh" style="margin-top:0">🔥 Devam eden seriler</h3>`+(ser.length?`<ul class="ser">${ser.map(({ic,t,ps,duo})=>`<li><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg><div><b>${t}</b><p>${duo?ps.map(x=>`<button class="nm" data-p="${esc(x.id)}">${esc(x.name)}</button>`).join(' & '):nameList(ps)}</p></div></li>`).join('')}</ul>`:`<p class="hint">Şu an devam eden bir seri yok. 2 maç üst üste kazanan, 3 maç yenilmeyen ya da 3 maç kaçırmayan burada görünür.</p>`);
+ const SD=[
+  {ic:'flame',n:'Galibiyet serisi',d:'En az 2 maç üst üste kazananlar',get:s=>s.cw>=2?s.cw:0},
+  {ic:'shield',n:'Yenilmezlik serisi',d:'En az 3 maç üst üste kaybetmeyenler',get:s=>s.cu>=3?s.cu:0},
+  {ic:'bolt',n:'Farklı galibiyet serisi',d:'En az 2 maç üst üste 3 ve üzeri farkla kazananlar',get:s=>s.cf>=2?s.cf:0},
+  {ic:'net',n:'Kale bekçisi',d:'Kalecinin takımı en az 3 maç üst üste 3\'ten az gol yedi',get:s=>s.pos.includes('kal')&&s.ck>=3?s.ck:0},
+  {ic:'duo',n:'İkili serisi',d:'Aynı takımda en az 3 maç üst üste birlikte kazananlar',duo:true},
+  {ic:'cal',n:'Katılım serisi',d:'En az 3 maç üst üste gelenler',get:s=>s.ca>=3?s.ca:0}];
+ const chip=(lab,n)=>`<span class="sc">${lab}<b>${n}</b></span>`;
+ h+=`<h3 class="kh" style="margin-top:0">🔥 Devam eden seriler</h3><ul class="ser">`+SD.map(d=>{let items;
+  if(d.duo)items=duoGroups().sort((x,y)=>y.v-x.v).map(({v,ids})=>chip(ids.map(i=>`<button class="nm" data-p="${esc(i)}">${esc(nameOf(i))}</button>`).join(' & '),v));
+  else items=all.filter(s=>s.ca>0).map(s=>[s,d.get(s)]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]||x[0].name.localeCompare(y[0].name,'tr')).map(([s,v])=>chip(`<button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>`,v));
+  return `<li class="${items.length?'':'off'}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${SER_C[d.ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[d.ic]}</g></svg><div><b>${d.n}</b><p class="sd">${d.d}</p>${items.length?`<div class="scs">${items.join('')}</div>`:'<p class="sd">Şu an bu seride kimse yok.</p>'}</div></li>`}).join('')+'</ul>';
  h+=`<h3 class="kh">🏅 Tüm rozetler</h3><div class="bgrid">`+BADGES.map(b=>{const who=all.filter(s=>s.badges.includes(b));return `<div class="bc ${who.length?'':'off'}">${bIcon(b,40)}<div><b>${b.n}</b><p>${b.d}</p>${who.length?`<p class="who2">${nameList(who)}</p>`:'<p class="who2 ps">Henüz kimse almadı</p>'}</div></div>`}).join('')+'</div>';
  el.innerHTML=h;
 }
