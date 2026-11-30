@@ -115,7 +115,12 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .pchk:has(input:checked){background:var(--turf);border-color:var(--turf);color:#fff}
 .pchk:has(input:focus-visible){outline:3px solid var(--bib);outline-offset:2px}
 .bi{vertical-align:middle;flex:none}
-.bdg{display:flex;gap:3px;align-items:center;margin-top:4px}.bdg small{font-size:12px;color:var(--mut);margin-left:2px}
+.bdg{display:inline-flex;gap:3px;align-items:center}
+.nmrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.nmrow .tag{margin:0}
+.lbt td.pn{white-space:normal;min-width:120px}
+.bt{position:relative;display:inline-flex;cursor:help;border-radius:50%}
+.bt:hover::after,.bt:focus::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#13241a;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:6;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.bt .bi title{display:none}.bdg small{font-size:12px;color:var(--mut);margin-left:2px}
 .kh{font-size:24px;margin:26px 0 8px}
 .ser{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .ser li{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:var(--card);border-radius:12px}
@@ -337,8 +342,8 @@ function rLB(){
  const el=$('#lb');
  if(!loaded.p){el.innerHTML='';return}
  if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok.</p></div>';return}
- el.innerHTML=`<div class="scroll"><table><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num hide-s">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5 <span class="dir">en güncel →</span></th></tr></thead><tbody>`+
- order.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ps">${posTxt(s)}</span>${miniBadges(s)}</td>
+ el.innerHTML=`<div><table class="lbt"><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num hide-s">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5 <span class="dir">en güncel →</span></th></tr></thead><tbody>`+
+ order.map(s=>`<tr><td class="pn"><span class="nmrow"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}${miniBadges(s)}</span><span class="ps">${posTxt(s)}</span></td>
   <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num hide-s">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
   <td class="hide-s">${s.m?formHTML(s.form,5):'<span class="ps">henüz oynamadı</span>'}</td></tr>`).join('')+'</tbody></table></div>';
 }
@@ -420,7 +425,7 @@ const BADGES=[
 ];
 const bIcon=(b,z)=>`<svg class="bi" width="${z}" height="${z}" viewBox="0 0 24 24" role="img" aria-label="${b.n}"><title>${b.n}</title><circle cx="12" cy="12" r="12" fill="${b.c}"/>`+
  (b.ic[0]==='#'?`<text x="12" y="16.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="Barlow Condensed,Barlow,sans-serif">${b.ic.slice(1)}</text>`:`<g transform="translate(5.4 5.4) scale(.55)">${IC[b.ic]}</g>`)+'</svg>';
-const miniBadges=s=>{const l=s.badges.filter(b=>b.id!=='ilk');if(!l.length)return'';const sh=l.slice(-4);return `<span class="bdg">${sh.map(b=>bIcon(b,17)).join('')}${l.length>4?`<small>+${l.length-4}</small>`:''}</span>`};
+const miniBadges=s=>{const l=s.badges.filter(b=>b.id!=='ilk');if(!l.length)return'';const sh=l.slice(-4);return `<span class="bdg">${sh.map(b=>`<span class="bt" tabindex="0" data-tip="${b.n}">${bIcon(b,18)}</span>`).join('')}${l.length>4?`<span class="bt" tabindex="0" data-tip="${l.slice(0,-4).map(b=>b.n).join(', ')}"><small>+${l.length-4}</small></span>`:''}</span>`};
 function compute2(){
  const all=Object.values(S);
  all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0}));
