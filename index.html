@@ -615,7 +615,7 @@ function rKulis(asc){
  h+=`<div class="kcol"><section class="kbox"><h3 class="kh">🤝 En iyi ikililer</h3><p class="ps">Aynı takımda en az 2 maç oynayanlar</p>`+(duo.length?`<ol class="kl">${duo.slice(0,5).map(([a,b,n,w])=>`<li><span>${esc(nameOf(a))} & ${esc(nameOf(b))}</span><b>${n} maçta %${Math.round(w/n*100)}</b></li>`).join('')}</ol>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section>`;
  const riv=[];all.forEach(s=>Object.entries(s.vs).forEach(([j,q])=>{if(S[j]&&s.id<j)riv.push([s.id,j,q.n,q.w,q.d,q.n-q.w-q.d])}));
  riv.sort((x,y)=>y[2]-x[2]||Math.abs(x[3]-x[5])-Math.abs(y[3]-y[5]));
- h+=`<section class="kbox"><h3 class="kh">⚔️ Klasik rakipler</h3><p class="ps">Karşı karşıya en çok oynayanlar</p>`+(riv.length?`<ol class="kl">${riv.slice(0,5).map(([a,b,n,w,d,l])=>`<li><span>${esc(nameOf(a))} <b class="vs">${w} – ${l}</b> ${esc(nameOf(b))}</span><b>${n} maç${d?` · ${d} beraberlik`:''}</b></li>`).join('')}</ol>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section></div>`;
+ h+=`<section class="kbox"><h3 class="kh">⚔️ Dev rekabet</h3><p class="ps">Karşı karşıya en çok oynayanlar</p>`+(riv.length?`<ol class="kl">${riv.slice(0,5).map(([a,b,n,w,d,l])=>`<li><span>${esc(nameOf(a))} <b class="vs">${w} – ${l}</b> ${esc(nameOf(b))}</span><b>${n} maç${d?` · ${d} beraberlik`:''}</b></li>`).join('')}</ol>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section></div>`;
  const rec=[];const mlab=m=>`<button class="recm" data-m="${esc(m.id)}">${+m.sa||0}–${+m.sb||0} · ${esc(fmtD(m.date))} ›</button>`;
  const best=(f,lab)=>{const v=Math.max(...asc.map(f));const ms=asc.filter(m=>f(m)===v);return [lab,mlab(ms[ms.length-1])]};
  rec.push(best(m=>Math.abs((+m.sa||0)-(+m.sb||0)),'En farklı skor'));
