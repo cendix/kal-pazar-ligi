@@ -177,27 +177,21 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
  </div>
 </header>
 <nav><div class="in">
- <a href="#siralama" data-v="siralama">Form</a>
  <a href="#oyuncular" data-v="oyuncular">Oyuncular</a>
  <a href="#maclar" data-v="maclar">Maçlar</a>
 </div></nav>
 <p class="note" id="note"></p>
 <main>
- <section id="v-siralama">
-  <header><div><h2>Form durumu</h2><p>Form, son 5 maça bakar: galibiyet 3, beraberlik 1 sayılır. Kötü geçen birkaç pazar, birkaç iyi maçla hemen telafi olur.</p></div></header>
-  <div id="lb"></div>
- </section>
-
- <section id="v-oyuncular" hidden>
-  <header><div><h2>Oyuncular</h2><p>Karta dokun: istatistikler, son maçlar ve en iyi anlaştığı takım arkadaşları.</p></div></header>
+ <section id="v-oyuncular">
+  <header><div><h2>Oyuncular</h2><p>Form, son 5 maça bakar: galibiyet 3, beraberlik 1 sayılır. Kötü geçen birkaç pazar, birkaç iyi maçla hemen telafi olur. İsme dokununca oyuncunun detayları açılır.</p></div></header>
   <form class="addrow edo" id="addForm">
    <label>İsim<input id="pName" autocomplete="off" maxlength="40" placeholder="Örn. Emre"></label>
    <label style="flex:0 1 170px">Mevki<select id="pPos"></select></label>
    <label class="chk"><input type="checkbox" id="pGuest"> Misafir</label>
    <button class="btn bib" type="submit">Oyuncu ekle</button>
   </form>
-  <div id="away"></div>
-  <div id="cards"></div>
+  <div id="lb"></div>
+  <div id="away" style="margin-top:24px"></div>
  </section>
 
  <section id="v-maclar" hidden>
@@ -234,7 +228,7 @@ let GH=null,ghSave=null,ghChain=Promise.resolve();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mkid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const POS={her:'Her yer',kal:'Kaleci',def:'Defans',ort:'Orta saha',for:'Forvet'};
-const VIEWS=['siralama','oyuncular','maclar'];
+const VIEWS=['oyuncular','maclar'];
 const RES={w:'G',d:'B',l:'M'};
 let db=null,players=[],matches=[],S={},order=[],loaded={p:false,m:false},local=false;
 let ro=false,canW=null,preview=false,sel={},editId=null,openId=null,armed=null,toastT=null;
@@ -297,7 +291,7 @@ function rTop(){
 function rLB(){
  const el=$('#lb');
  if(!loaded.p){el.innerHTML='';return}
- if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Tablo boş. Önce oyuncuları ekle.</p><a class="btn bib edo" style="display:inline-grid;place-items:center;text-decoration:none" href="#oyuncular">Oyuncu ekle</a></div>';return}
+ if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok.</p></div>';return}
  el.innerHTML=`<div class="scroll"><table><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num hide-s">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5</th></tr></thead><tbody>`+
  order.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ps">${POS[s.pos]}</span></td>
   <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num hide-s">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
@@ -355,7 +349,7 @@ function rDetail(){
  </div></div>`;
 }
 
-function refresh(){compute();rTop();rLB();rAway();rCards();rPick();rMatches();if(openId)rDetail()}
+function refresh(){compute();rTop();rLB();rAway();rPick();rMatches();if(openId)rDetail()}
 
 async function put(col,id,data){
  if(db){try{await db.collection(col).doc(id).set(data);return true}catch(e){toast(errMsg(e));return false}}
@@ -377,7 +371,7 @@ async function addPlayer(n,pos,guest){
 }
 
 function route(){
- const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'siralama';
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'oyuncular';
  VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 }
