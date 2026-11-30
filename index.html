@@ -216,7 +216,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
  .mid{grid-column:1/-1;order:-1;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin-bottom:8px}
  .side.a,.side.b{text-align:center;justify-items:center}
  .big{font-size:68px}
- .next .cnt{display:block}.next .dot{display:none}
+ .next .cnt{display:block}
+ nav .in{padding:0 6px}nav a{padding:14px 9px;font-size:15px}.next .dot{display:none}
  td,th{padding:9px 6px}.fl{font-size:13px;padding:2px 8px}.nm{font-size:16px}
  .tn{font-size:18px}.who{font-size:13px;max-width:none}
  .hide-s{display:none}
@@ -236,8 +237,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 <nav><div class="in">
  <a href="#oyuncular" data-v="oyuncular">Oyuncular</a>
  <a href="#maclar" data-v="maclar">Maçlar</a>
+ <a href="#istatistikler" data-v="istatistikler">İstatistikler</a>
  <a href="#rozetler" data-v="rozetler">Rozetler</a>
- <a href="#kulis" data-v="kulis">Kulis</a>
 </div></nav>
 <p class="note" id="note"></p>
 <main>
@@ -278,8 +279,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
   <header><div><h2>Rozetler</h2><p>Maç oynadıkça rozet kazanılır, kaybedilmez. Soluk görünenleri henüz kimse almadı.</p></div></header>
   <div id="rz"></div>
  </section>
- <section id="v-kulis" hidden>
-  <header><div><h2>Kulis</h2><p>Kim kiminle anlaşıyor, kim kimin rakibi, sahanın rekorları ve kim ne zaman geldi.</p></div></header>
+ <section id="v-istatistikler" hidden>
+  <header><div><h2>İstatistikler</h2><p>Kim kiminle anlaşıyor, kim kimin rakibi, sahanın rekorları ve kim ne zaman geldi.</p></div></header>
   <div id="kl"></div>
  </section>
 </main>
@@ -299,7 +300,7 @@ const normPos=v=>(Array.isArray(v)?v:[v]).filter(k=>POS[k]);
 const posTxt=s=>s.pos.map(k=>POS[k]).join(', ');
 const posBoxes=(sel=[])=>Object.entries(POS).map(([k,v])=>`<label class="pchk"><input type="checkbox" value="${k}" ${sel.includes(k)?'checked':''}>${v}</label>`).join('');
 const posVal=el=>[...el.querySelectorAll('input:checked')].map(i=>i.value);
-const VIEWS=['oyuncular','maclar','rozetler','kulis'];
+const VIEWS=['oyuncular','maclar','istatistikler','rozetler'];
 const RES={w:'G',d:'B',l:'M'};
 let db=null,players=[],matches=[],S={},order=[],loaded={p:false,m:false},local=false;
 let ro=false,canW=null,preview=false,sel={},editId=null,openId=null,armed=null,toastT=null;
