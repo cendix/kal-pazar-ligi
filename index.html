@@ -530,10 +530,13 @@ function rBadges(asc){
   {ic:'duo',n:'İkili serisi',d:'Aynı takımda en az 3 maç üst üste birlikte kazananlar',duo:true},
   {ic:'cal',n:'Katılım serisi',d:'En az 3 maç üst üste gelenler',get:s=>s.ca>=3?s.ca:0}];
  const chip=(lab,n)=>`<span class="sc">${lab}<b>${n}</b></span>`;
- h+=`<h3 class="kh" style="margin-top:0">🔥 Devam eden seriler</h3><ul class="ser">`+SD.map(d=>{let items;
+ const rows=SD.map(d=>{let items;
   if(d.duo)items=duoGroups().sort((x,y)=>y.v-x.v).map(({v,ids})=>chip(ids.map(i=>`<button class="nm" data-p="${esc(i)}">${esc(nameOf(i))}</button>`).join(' & '),v));
   else items=all.filter(s=>s.ca>0).map(s=>[s,d.get(s)]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]||x[0].name.localeCompare(y[0].name,'tr')).map(([s,v])=>chip(`<button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>`,v));
-  return `<li class="${items.length?'':'off'}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${SER_C[d.ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[d.ic]}</g></svg><div><b>${d.n}</b><p class="sd">${d.d}</p>${items.length?`<div class="scs">${items.join('')}</div>`:'<p class="sd">Şu an bu seride kimse yok.</p>'}</div></li>`}).join('')+'</ul>';
+  return {html:`<li class="${items.length?'':'off'}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${SER_C[d.ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[d.ic]}</g></svg><div><b>${d.n}</b><p class="sd">${d.d}</p>${items.length?`<div class="scs">${items.join('')}</div>`:''}</div></li>`,on:items.length>0}});
+ const on=rows.filter(r=>r.on),off=rows.filter(r=>!r.on);
+ h+=`<h3 class="kh" style="margin-top:0">🔥 Devam eden seriler</h3>`+(on.length?`<ul class="ser">${on.map(r=>r.html).join('')}</ul>`:'<p class="hint">Şu an devam eden bir seri yok.</p>');
+ if(off.length)h+=`<h3 class="kh">💤 Şu an kimsenin olmadığı seriler</h3><ul class="ser">${off.map(r=>r.html).join('')}</ul>`;
  h+=`<h3 class="kh">🏅 Tüm rozetler</h3><div class="bgrid">`+BADGES.map(b=>{const who=all.filter(s=>s.badges.includes(b));return `<div class="bc ${who.length?'':'off'}">${bIcon(b,40)}<div><b>${b.n}</b><p>${b.d}</p>${who.length?`<p class="who2">${nameList(who)}</p>`:'<p class="who2 ps">Henüz kimse almadı</p>'}</div></div>`}).join('')+'</div>';
  el.innerHTML=h;
 }
