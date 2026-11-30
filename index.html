@@ -142,6 +142,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .stp button{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-size:18px;font-weight:700;cursor:pointer;color:var(--ink)}.stp button:disabled{opacity:.35;cursor:default}
 .stp b{min-width:18px;text-align:center;font-variant-numeric:tabular-nums}.stp.kk{margin-left:6px}.stp.kk button{width:28px;height:28px;font-size:15px}
 .gi{font-weight:700;white-space:nowrap}.gi.kk{font-weight:500;opacity:.8}
+.tlb{display:inline-flex;align-items:center;gap:6px}
 .gl{margin:6px 0 0;font-size:13px;color:var(--ink);font-weight:600}
 .gl.gw{color:#fff;margin:2px 0 0;max-width:34ch}
 .ser li.off{opacity:.5}.ser li.off svg{filter:grayscale(1)}.ser .sd{color:var(--mut);font-size:13px;margin:1px 0 0}
@@ -286,14 +287,14 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
  </section>
 
  <section id="v-maclar" hidden>
-  <header class="edo"><div><h2 id="mTitle">Maç gir</h2><p>Oyuncuya bir kez dokun: Takım 1 (turuncu). İki kez: Takım 2 (sarı). Üçüncüde kadrodan çıkar.</p></div></header>
+  <header class="edo"><div><h2 id="mTitle">Maç gir</h2><p>Oyuncuya bir kez dokun: turuncu takım. İki kez: sarı takım. Üçüncüde kadrodan çıkar.</p></div></header>
   <form class="mform edo" id="mForm">
    <label style="max-width:220px">Tarih<input type="date" id="mDate"></label>
    <div><div class="chips" id="pick"></div><p class="hint" id="pickInfo"></p></div>
    <div class="scorebox">
-    <label>Takım 1<input class="sc" type="number" id="sa" min="0" max="99" inputmode="numeric" placeholder="0"></label>
+    <label><span class="tlb"><i class="dot a"></i>Turuncu</span><input class="sc" type="number" id="sa" min="0" max="99" inputmode="numeric" placeholder="0"></label>
     <span class="cd" style="font-size:28px;padding-bottom:6px">–</span>
-    <label>Takım 2<input class="sc" type="number" id="sb" min="0" max="99" inputmode="numeric" placeholder="0"></label>
+    <label><span class="tlb"><i class="dot b"></i>Sarı</span><input class="sc" type="number" id="sb" min="0" max="99" inputmode="numeric" placeholder="0"></label>
    </div>
    <div id="gEd"></div>
    <div class="scorebox">
@@ -389,9 +390,9 @@ function rTop(){
  const last=matches.slice().sort(byNew)[0];
  if(!last){b.innerHTML=`<div class="empty-b"><p class="cd">Henüz maç yok</p><p style="margin:0">${players.length?'İlk pazarın skorunu gir, tablo kendini kursun.':'Önce oyuncuları ekle, sonra ilk maçı gir.'}</p><a class="btn bib edo" style="display:inline-grid;place-items:center;text-decoration:none" href="#${players.length?'maclar':'oyuncular'}">${players.length?'Maç gir':'Oyuncu ekle'}</a></div>`;return}
  const names=ids=>(ids||[]).map(nameOf).filter(Boolean).map(esc).join(', ');
- b.innerHTML=`<div class="side a"><span class="tn">Takım 1</span><span class="big">${+last.sa||0}</span><span class="who">${squad(last,'a')}</span></div>
+ b.innerHTML=`<div class="side a"><span class="tn" aria-label="Turuncu takım"></span><span class="big">${+last.sa||0}</span><span class="who">${squad(last,'a')}</span></div>
   <div class="mid"><span>Son maç</span><span><b>${esc(fmtD(last.date))}</b>${wxTxt(last)?` · ${esc(wxTxt(last))}`:''}</span></div>
-  <div class="side b"><span class="tn">Takım 2</span><span class="big">${+last.sb||0}</span><span class="who">${squad(last,'b')}</span></div>
+  <div class="side b"><span class="tn" aria-label="Sarı takım"></span><span class="big">${+last.sb||0}</span><span class="who">${squad(last,'b')}</span></div>
 `;
 }
 
@@ -424,7 +425,7 @@ function rPick(){
  Object.keys(sel).forEach(k=>{if(!S[k])delete sel[k]});
  $('#pick').innerHTML=ps.length?ps.map(s=>`<button type="button" class="chip ${sel[s.id]||''}" data-pick="${esc(s.id)}" aria-pressed="${!!sel[s.id]}">${esc(s.name)}${s.guest?' <small>(misafir)</small>':''}</button>`).join(''):'<p class="hint" style="margin:0">Önce Oyuncular sekmesinden oyuncu ekle.</p>';
  const a=Object.keys(sel).filter(k=>sel[k]==='a'),b=Object.keys(sel).filter(k=>sel[k]==='b');
- $('#pickInfo').textContent=`Takım 1: ${a.length} kişi · Takım 2: ${b.length} kişi`;
+ $('#pickInfo').textContent=`Turuncu: ${a.length} kişi · Sarı: ${b.length} kişi`;
  Object.keys(gSel).forEach(k=>{if(!sel[k])delete gSel[k]});Object.keys(ogSel).forEach(k=>{if(!sel[k])delete ogSel[k]});
  rGoalsEd();
 }
@@ -435,7 +436,7 @@ function rGoalsEd(){
  const stp=(i,o,attr,lab)=>{const v=+o[i]||0;return `<span class="stp ${attr==='data-os'?'kk':''}">${lab?`<small>${lab}</small>`:''}<button type="button" ${attr}="${esc(i)}" data-d="-1" ${v?'':'disabled'} aria-label="azalt">−</button><b>${v}</b><button type="button" ${attr}="${esc(i)}" data-d="1" aria-label="artır">+</button></span>`};
  const blk=(ids,other,t,lab,sc)=>{const got=sumG(ids,gSel)+sumG(other,ogSel);const s2=$(sc).value;
   return `<div class="gt"><p class="gth"><i class="dot ${t}"></i>${lab} golleri <span>${got}${s2!==''?' / '+(+s2):''} girildi</span></p>${ids.map(i=>`<div class="gr"><span class="gn">${esc(nameOf(i))}</span>${stp(i,gSel,'data-gs','')}${stp(i,ogSel,'data-os','KK')}</div>`).join('')}</div>`};
- el.innerHTML=`<p class="sec" style="margin:0 0 6px">Golleri atanlar (isteğe bağlı) · KK: kendi kalesine</p><div class="gts">${blk(a,b,'a','Takım 1','#sa')}${blk(b,a,'b','Takım 2','#sb')}</div>`;
+ el.innerHTML=`<p class="sec" style="margin:0 0 6px">Golleri atanlar (isteğe bağlı) · KK: kendi kalesine</p><div class="gts">${blk(a,b,'a','Turuncu','#sa')}${blk(b,a,'b','Sarı','#sb')}</div>`;
 }
 ['#sa','#sb'].forEach(q=>document.querySelector(q).addEventListener('input',()=>rGoalsEd()));
 
@@ -455,7 +456,7 @@ function rMatches(){
  el.innerHTML=matches.slice().sort(byNew).map(m=>{const sa=+m.sa||0,sb=+m.sb||0;return `<article class="mi ${editId===m.id?'ed':''}">
   <div class="sb">
    <div class="sbtop"><b>${esc(fmtD(m.date))}</b>${wxTxt(m)?`<span>${esc(wxTxt(m))}</span>`:''}</div>
-   <div class="sbrow"><span class="sbt t1 ${sa<sb?'lo':''}">Takım 1</span><span class="sbs"><i>${sa}</i><i>${sb}</i></span><span class="sbt t2 ${sb<sa?'lo':''}">Takım 2</span></div>
+   <div class="sbrow"><span class="sbt t1 ${sa<sb?'lo':''}" aria-label="Turuncu takım"></span><span class="sbs"><i>${sa}</i><i>${sb}</i></span><span class="sbt t2 ${sb<sa?'lo':''}" aria-label="Sarı takım"></span></div>
    ${sa===sb?'<p class="sbres">Berabere</p>':''}
    <div class="sbed edo"><button class="sbb" data-editm="${esc(m.id)}">Düzenle</button><button class="sbb red" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></div>
   </div>
@@ -545,7 +546,7 @@ function compute2(){
   Object.keys(PAIR).forEach(k=>{if(!seen.has(k))PAIR[k]=0});
   const out=[];const wp=[];if(w.k==='yagmur')wp.push('yağmur altında');if(w.k==='kar')wp.push('kar altında');
   if(w.t!==''&&w.t!=null&&!isNaN(+w.t))wp.push(Math.round(+w.t)+'°C\'de');const wps=wp.length?wp.join(', ')+' ':'';
-  out.push((mi===0?'Ligin ilk maçı! ':'')+(sa===sb?`Maç ${wps}${sa}–${sb} berabere bitti.`:`${sa>sb?'Takım 1':'Takım 2'}, ${wps}${Math.max(sa,sb)}–${Math.min(sa,sb)} ${Math.abs(sa-sb)>=4?'farklı ':''}kazandı.`));
+  out.push((mi===0?'Ligin ilk maçı! ':'')+(sa===sb?`Maç ${wps}${sa}–${sb} berabere bitti.`:`${sa>sb?'Turuncular':'Sarılar'}, ${wps}${Math.max(sa,sb)}–${Math.min(sa,sb)} ${Math.abs(sa-sb)>=4?'farklı ':''}kazandı.`));
   {const gl=Object.entries(m.g||{}).filter(([i,n])=>S[i]&&+n>0).sort((x,y)=>+y[1]-+x[1]);if(gl.length){out.push(`Golleri atanlar: ${andList(gl.map(([i,n])=>nameOf(i)+(+n>1?' x'+(+n):'')))}.`);gl.filter(([i,n])=>+n>=3).forEach(([i,n])=>out.push(`${nameOf(i)} ${+n>=4?+n+' golle':'hat-trick'} yaptı!`))}}
   if(deb.length)out.push(deb.length>1?`İlk maçına çıkanlar: ${andList(deb)}.`:`${deb[0]} ilk maçına çıktı.`);
   ret.forEach(([n,g])=>out.push(`${n} ${g} maç aradan sonra sahaya döndü.`));
@@ -578,7 +579,7 @@ function rBadges(asc){
   else items=all.filter(s=>s.ca>0).map(s=>[s,d.get(s)]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]||x[0].name.localeCompare(y[0].name,'tr')).map(([s,v])=>chip(`<button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>`,v));
   return {html:`<li class="${items.length?'':'off'}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${SER_C[d.ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[d.ic]}</g></svg><div><b>${d.n}</b><p class="sd">${d.d}</p>${items.length?`<div class="scs">${items.join('')}</div>`:''}</div></li>`,on:items.length>0}});
  const on=rows.filter(r=>r.on),off=rows.filter(r=>!r.on);
- h+=`<h3 class="kh" style="margin-top:0">🏅 Tüm rozetler</h3><div class="bgrid">`+BADGES.map(b=>{const who=all.filter(s=>s.badges.includes(b));return `<div class="bc ${who.length?'':'off'}">${bIcon(b,40)}<div><b>${b.n}</b><p>${b.d}</p>${who.length?`<p class="who2">${nameList(who)}</p>`:'<p class="who2 ps">Henüz kimse almadı</p>'}</div></div>`}).join('')+'</div>';
+ h+=`<div class="bgrid">`+BADGES.map(b=>{const who=all.filter(s=>s.badges.includes(b));return `<div class="bc ${who.length?'':'off'}">${bIcon(b,40)}<div><b>${b.n}</b><p>${b.d}</p>${who.length?`<p class="who2">${nameList(who)}</p>`:'<p class="who2 ps">Henüz kimse almadı</p>'}</div></div>`}).join('')+'</div>';
  el.innerHTML=h;
 }
 function rKulis(asc){
@@ -678,7 +679,7 @@ $('#mForm').addEventListener('submit',async e=>{e.preventDefault();if(ro)return;
  const sa=$('#sa').value,sb=$('#sb').value,date=$('#mDate').value;
  const err=!date?'Tarihi seç.':!a.length||!b.length?'İki takıma da en az bir oyuncu seç.':sa===''||sb===''?'Skoru gir.':(+sa<0||+sb<0||!Number.isInteger(+sa)||!Number.isInteger(+sb))?'Skor 0 veya pozitif tam sayı olmalı.':'';
  const ga=sumG(a,gSel)+sumG(b,ogSel),gb=sumG(b,gSel)+sumG(a,ogSel);
- const err2=err||(ga>+sa?`Takım 1 için ${ga} gol işaretlendi ama skor ${+sa}.`:gb>+sb?`Takım 2 için ${gb} gol işaretlendi ama skor ${+sb}.`:'');
+ const err2=err||(ga>+sa?`Turuncu takım için ${ga} gol işaretlendi ama skor ${+sa}.`:gb>+sb?`Sarı takım için ${gb} gol işaretlendi ama skor ${+sb}.`:'');
  $('#mErr').textContent=err2;if(err2)return;
  const pick=o=>{const r={};Object.entries(o).forEach(([i,n])=>{if(sel[i]&&+n>0)r[i]=+n});return r};
  const old=editId&&matches.find(x=>x.id===editId);const id=old?old.id:mkid('m');
@@ -696,7 +697,7 @@ document.addEventListener('click',async e=>{
  if(t.dataset.gs||t.dataset.os){const o=t.dataset.gs?gSel:ogSel,k=t.dataset.gs||t.dataset.os;o[k]=Math.max(0,Math.min(20,(+o[k]||0)+(+t.dataset.d)));if(!o[k])delete o[k];rGoalsEd();return}
  if(t.dataset.sub){sub=t.dataset.sub;rSub();return}
  if(t.dataset.copy){const m=matches.find(x=>x.id===t.dataset.copy);if(!m||!REC[m.id])return;
-  const txt=`KAL Pazar Ligi · ${fmtD(m.date)}\nTakım 1 ${+m.sa||0}–${+m.sb||0} Takım 2\n\n${REC[m.id].join('\n')}\n\n${location.origin+location.pathname}`;
+  const txt=`KAL Pazar Ligi · ${fmtD(m.date)}\nTuruncu ${+m.sa||0}–${+m.sb||0} Sarı\n\n${REC[m.id].join('\n')}\n\n${location.origin+location.pathname}`;
   const done=()=>toast('Kopyalandı, WhatsApp\'a yapıştırabilirsin.');
   const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}ta.remove();ok?done():toast('Kopyalanamadı.')};
   try{navigator.clipboard.writeText(txt).then(done,fb)}catch(x){fb()}return}
