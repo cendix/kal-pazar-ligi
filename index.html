@@ -163,7 +163,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .mi .d{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);gap:10px;flex-wrap:wrap}
 .mi .s{font-family:"Barlow Condensed";font-weight:700;font-size:34px;line-height:1;white-space:nowrap;margin-top:-4px}
 .mi .ta{text-align:right}.mi .tl{font-size:14px}
-.rcp{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:10px;flex-wrap:wrap}
+.rcp{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-top:10px;padding:12px 14px;border-radius:12px;background:light-dark(#fff1e6,rgba(255,106,19,.13));flex-wrap:wrap}
+.rcp .btn{background:var(--bg)}
 .rcp p{margin:0;font-size:15px;flex:1 1 240px}.rcp b{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--bib);font-weight:700;margin-bottom:4px}.rcp .mic{flex:none}
 .mi .tl b{display:flex;align-items:center;gap:6px;font-size:15px}.mi .ta b{justify-content:flex-end}
 .mi .tl b::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--bib);flex:none}.mi .tl b.t2::before{background:var(--t2)}
@@ -383,7 +384,7 @@ function rMatches(){
   <span class="edo"><button class="btn ghost" style="min-height:36px" data-editm="${esc(m.id)}">Düzenle</button>
   <button class="btn ghost red" style="min-height:36px" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></span></div>
   <div class="tl ta ${sa>sb?'win':''}"><b class="t1">Takım 1</b>${names(m.a)}</div><div class="s">${sa} – ${sb}</div><div class="tl ${sb>sa?'win':''}"><b class="t2">Takım 2</b>${names(m.b)}</div>
-  ${REC[m.id]?`<div class="rcp"><p><b><svg class="mic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Spikerden maç raporu</b> ${esc(REC[m.id].join(' '))}</p><button class="btn ghost" style="min-height:36px" data-copy="${esc(m.id)}">Kopyala</button></div>`:''}</article>`}).join('');
+  ${REC[m.id]?`<div class="rcp"><p><b><svg class="mic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Maç raporu</b> ${esc(REC[m.id].join(' '))}</p><button class="btn ghost" style="min-height:36px" data-copy="${esc(m.id)}">Kopyala</button></div>`:''}</article>`}).join('');
 }
 
 function rDetail(){
