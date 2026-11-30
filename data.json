@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T15:39:51.395Z",
+ "updated": "2026-11-30T16:06:30.036Z",
  "players": [
   {
    "id": "pmx35pv9lcn0a7",
@@ -220,13 +220,13 @@
    "ts": 1796041935903
   },
   {
-   "id": "pmx3904qbpzext",
-   "name": "Hüseyin",
+   "name": "Hüseyin Can Ataşer",
    "pos": [
     "ort"
    ],
    "guest": true,
-   "ts": 1796041948403
+   "ts": 1796041948403,
+   "id": "pmx3904qbpzext"
   },
   {
    "id": "pmx390i1xb6yvb",
