@@ -251,7 +251,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
  <a href="#oyuncular" data-v="oyuncular">Oyuncular</a>
  <a href="#maclar" data-v="maclar">Maçlar</a>
  <a href="#istatistikler" data-v="istatistikler">İstatistikler</a>
- <a href="#rozetler" data-v="rozetler">Rozetler</a>
+ <a href="#basarilar" data-v="basarilar">Başarılar</a>
 </div></nav>
 <p class="note" id="note"></p>
 <main>
@@ -287,8 +287,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
   <div class="mlist" id="mlist"></div>
  </section>
 
- <section id="v-rozetler" hidden>
-  <header><div><h2>Rozetler</h2></div></header>
+ <section id="v-basarilar" hidden>
+  <header><div><h2>Başarılar</h2></div></header>
   <div id="rz"></div>
  </section>
  <section id="v-istatistikler" hidden>
@@ -313,7 +313,7 @@ const normPos=v=>(Array.isArray(v)?v:[v]).filter(k=>POS[k]);
 const posTxt=s=>s.pos.map(k=>POS[k]).join(', ');
 const posBoxes=(sel=[])=>Object.entries(POS).map(([k,v])=>`<label class="pchk"><input type="checkbox" value="${k}" ${sel.includes(k)?'checked':''}>${v}</label>`).join('');
 const posVal=el=>[...el.querySelectorAll('input:checked')].map(i=>i.value);
-const VIEWS=['oyuncular','maclar','istatistikler','rozetler'];
+const VIEWS=['oyuncular','maclar','istatistikler','basarilar'];
 const RES={w:'G',d:'B',l:'M'};
 let db=null,players=[],matches=[],S={},order=[],loaded={p:false,m:false},local=false;
 let ro=false,canW=null,preview=false,sel={},editId=null,openId=null,armed=null,toastT=null;
