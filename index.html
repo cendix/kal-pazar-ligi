@@ -49,6 +49,7 @@ label{font-size:14px;color:var(--mut);display:grid;gap:4px}
 .ro .edo{display:none!important}
 .vbar{max-width:1140px;margin:0 auto;padding:0 max(5vw,16px) 32px;font-size:14px;color:var(--mut)}
 .vbar button{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:44px;font-weight:600}
+.top #counts{margin-top:6px;font-size:15px;opacity:.9}
 .top .next{opacity:1;margin-top:8px;font-size:18px}.next b{background:var(--bib);color:#fff;padding:2px 10px;border-radius:6px;font-weight:600}
 .board{margin-top:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0 clamp(14px,3vw,36px)}
 .side{display:grid;gap:6px}.side.a{text-align:right;justify-items:end}
@@ -211,7 +212,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
  .brand{gap:12px;align-items:center}.logo{width:52px}
  .top{display:block}.top h1{font-size:34px}
  .top .next{font-size:15px;margin-top:6px;line-height:1.7}
- #counts{font-size:14px;margin-top:4px}
+ #counts{font-size:14px}
  .board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:4px 16px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.3)}
  .mid{grid-column:1/-1;order:-1;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin-bottom:8px}
  .side.a,.side.b{text-align:center;justify-items:center}
@@ -230,7 +231,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 <header class="pitch">
  <div class="ln" aria-hidden="true"><i class="out"></i><i class="half"></i><i class="circ"></i><i class="bx l"></i><i class="bx r"></i></div>
  <div class="pin">
-  <div class="top"><div class="brand"><svg class="logo" viewBox="0 0 64 72" aria-hidden="true"><path d="M9 5 21 15q11-5 22 0L55 5v35c0 18-11 29-23 29S9 58 9 40Z" fill="#0f4a2a" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 44c3 12 10 19 18 19s15-7 18-19c-5 5-11 7-18 7s-13-2-18-7Z" fill="#fff" fill-opacity=".14"/><path d="M24 52l4 3 4-3 4 3 4-3M27 58l5 3 5-3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="31" r="9.5" fill="#fff"/><circle cx="41.5" cy="31" r="9.5" fill="#fff"/><circle cx="22.5" cy="31" r="5.2" fill="#ff6a13"/><circle cx="41.5" cy="31" r="5.2" fill="#ff6a13"/><circle cx="22.5" cy="31" r="2.6" fill="#13241a"/><circle cx="41.5" cy="31" r="2.6" fill="#13241a"/><circle cx="21.3" cy="29.6" r="1" fill="#fff"/><circle cx="40.3" cy="29.6" r="1" fill="#fff"/><path d="M14 22q8-4 15 3M50 22q-8-4-15 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M28.5 39h7L32 46Z" fill="#ff6a13" stroke="#13241a" stroke-width=".8" stroke-linejoin="round"/></svg><div><h1>KAL Pazar Ligi</h1><p class="next" id="next"></p></div></div><p id="counts"></p></div>
+  <div class="top"><div class="brand"><svg class="logo" viewBox="0 0 64 72" aria-hidden="true"><path d="M9 5 21 15q11-5 22 0L55 5v35c0 18-11 29-23 29S9 58 9 40Z" fill="#0f4a2a" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 44c3 12 10 19 18 19s15-7 18-19c-5 5-11 7-18 7s-13-2-18-7Z" fill="#fff" fill-opacity=".14"/><path d="M24 52l4 3 4-3 4 3 4-3M27 58l5 3 5-3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="31" r="9.5" fill="#fff"/><circle cx="41.5" cy="31" r="9.5" fill="#fff"/><circle cx="22.5" cy="31" r="5.2" fill="#ff6a13"/><circle cx="41.5" cy="31" r="5.2" fill="#ff6a13"/><circle cx="22.5" cy="31" r="2.6" fill="#13241a"/><circle cx="41.5" cy="31" r="2.6" fill="#13241a"/><circle cx="21.3" cy="29.6" r="1" fill="#fff"/><circle cx="40.3" cy="29.6" r="1" fill="#fff"/><path d="M14 22q8-4 15 3M50 22q-8-4-15 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M28.5 39h7L32 46Z" fill="#ff6a13" stroke="#13241a" stroke-width=".8" stroke-linejoin="round"/></svg><div><h1>KAL Pazar Ligi</h1><p id="counts"></p><p class="next" id="next"></p></div></div></div>
   <div class="board" id="board"><div class="empty-b"><p class="cd">Yükleniyor…</p></div></div>
  </div>
 </header>
