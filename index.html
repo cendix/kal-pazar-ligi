@@ -188,7 +188,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .empty{padding:28px;border:1.5px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut);display:grid;gap:12px;justify-items:center}
 
 .ov{position:fixed;inset:0;background:rgba(5,15,9,.55);display:grid;place-items:center;padding:14px;z-index:30}
-.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px;padding:22px}
+.ov{overscroll-behavior:contain}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px;padding:22px}
 .sh{display:flex;gap:16px;align-items:center;margin-bottom:16px}
 .sh .r{font-family:"Barlow Condensed";font-size:56px;font-weight:700;line-height:.9;color:var(--bib)}
 .grid4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
@@ -603,6 +604,9 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='editForm')return;
  if(await put('players',p.id,{name:n,pos:ps,guest:$('#eGuest').checked,ts:p.ts||Date.now()}))toast('Kaydedildi.')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId){openId=null;armed=null;$('#ov').innerHTML=''}});
 
+{let lk=null;new MutationObserver(()=>{const open=!!$('#ov').firstElementChild;const b=document.body;
+ if(open&&lk===null){lk=window.scrollY;b.style.position='fixed';b.style.top=-lk+'px';b.style.left='0';b.style.right='0';b.style.overflow='hidden'}
+ else if(!open&&lk!==null){b.style.position=b.style.top=b.style.left=b.style.right=b.style.overflow='';window.scrollTo(0,lk);lk=null}}).observe($('#ov'),{childList:true})}
 refresh();
 const note=t=>$('#note').textContent=t;
 const stamp=u=>{const d=new Date(u);note(isNaN(d)?'':'Son güncelleme: '+d.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))};
