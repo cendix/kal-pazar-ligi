@@ -1,35 +1,154 @@
 {
- "updated": "2026-11-30T11:42:21+00:00",
+ "updated": "2026-11-30T12:21:50+00:00",
  "players": [
   {
    "id": "pmx35pv9lcn0a7",
    "name": "Umur Keten",
-   "pos": "ort",
+   "pos": [
+    "ort"
+   ],
    "ts": 1796036430729
   },
   {
    "id": "pmx35s6si69qag",
    "name": "Kıvanç Ezer",
-   "pos": "def",
+   "pos": [
+    "def"
+   ],
    "ts": 1796036538978
   },
   {
    "id": "pmx36jqssavs6u",
    "name": "Doğuş Uçar",
-   "pos": "def",
+   "pos": [
+    "def"
+   ],
    "ts": 1796037824620
   },
   {
    "id": "pmx36k62eh1ns7",
    "name": "Burak Kavlak",
-   "pos": "def",
+   "pos": [
+    "def"
+   ],
    "ts": 1796037844406
   },
   {
    "id": "pmx36m0viaq7v1",
    "name": "Ercan",
-   "pos": "kal",
+   "pos": [
+    "kal"
+   ],
    "ts": 1796037930990
+  },
+  {
+   "id": "pmx3806uj8krby",
+   "guest": true,
+   "name": "Murat (Şaban)",
+   "pos": [
+    "ort"
+   ],
+   "ts": 1796040271531
+  },
+  {
+   "id": "pmx380tsht2f8u",
+   "guest": false,
+   "name": "Sinan",
+   "pos": [
+    "ort"
+   ],
+   "ts": 1796040301265
+  },
+  {
+   "id": "pmx380zhkcw70a",
+   "guest": false,
+   "name": "Kayhan",
+   "pos": [
+    "ort"
+   ],
+   "ts": 1796040308648
+  },
+  {
+   "id": "pmx3812x5clihd",
+   "guest": false,
+   "name": "Mustafa",
+   "pos": [
+    "for"
+   ],
+   "ts": 1796040313097
+  },
+  {
+   "id": "pmx381lo6m53qq",
+   "guest": false,
+   "name": "Rasih",
+   "pos": [
+    "ort"
+   ],
+   "ts": 1796040337398
+  },
+  {
+   "id": "pmx382g323cogs",
+   "guest": false,
+   "name": "Uğur",
+   "pos": [
+    "ort"
+   ],
+   "ts": 1796040376814
+  },
+  {
+   "id": "pmx382onvpz42j",
+   "guest": true,
+   "name": "Murat Er",
+   "pos": [
+    "def"
+   ],
+   "ts": 1796040387931
+  },
+  {
+   "id": "pmx382zdzmdsxy",
+   "guest": false,
+   "name": "Engin",
+   "pos": [
+    "def"
+   ],
+   "ts": 1796040401831
+  },
+  {
+   "id": "pmx383c81knswo",
+   "guest": false,
+   "name": "Mehmet",
+   "pos": [
+    "kal"
+   ],
+   "ts": 1796040418465
+  },
+  {
+   "id": "pmx3846s0oaf4s",
+   "guest": false,
+   "name": "Ceyhun",
+   "pos": [
+    "for"
+   ],
+   "ts": 1796040458064
+  },
+  {
+   "id": "pmx384jx6sd295",
+   "guest": false,
+   "name": "Onur S",
+   "pos": [
+    "ort"
+   ],
+   "ts": 1796040475098
+  },
+  {
+   "id": "pmx3854rmiw5kt",
+   "guest": false,
+   "name": "Şaban",
+   "pos": [
+    "def",
+    "ort"
+   ],
+   "ts": 1796040502114
   }
  ],
  "matches": [
@@ -38,10 +157,22 @@
    "a": [
     "pmx35pv9lcn0a7",
     "pmx35s6si69qag",
-    "pmx36jqssavs6u"
+    "pmx36jqssavs6u",
+    "pmx383c81knswo",
+    "pmx380tsht2f8u",
+    "pmx381lo6m53qq",
+    "pmx3812x5clihd",
+    "pmx380zhkcw70a"
    ],
    "b": [
-    "pmx36m0viaq7v1"
+    "pmx36m0viaq7v1",
+    "pmx3806uj8krby",
+    "pmx382g323cogs",
+    "pmx382onvpz42j",
+    "pmx382zdzmdsxy",
+    "pmx384jx6sd295",
+    "pmx3846s0oaf4s",
+    "pmx3854rmiw5kt"
    ],
    "date": "2026-11-29",
    "sa": 4,
