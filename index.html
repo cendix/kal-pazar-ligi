@@ -228,7 +228,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .sh .r{font-family:"Barlow Condensed";font-size:56px;font-weight:700;line-height:.9;color:var(--bib)}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .grid4 div{background:var(--card);border-radius:10px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
-.grid4 b{display:block;font-family:"Barlow Condensed";font-size:26px;color:var(--ink)}
+.grid4 b{display:block;font-family:"Barlow Condensed";font-size:clamp(19px,5.5vw,26px);color:var(--ink);white-space:nowrap}
+.grid4 div{padding:10px 4px}
 .spark{width:100%;height:80px;display:block;margin:6px 0 2px}
 .mates{list-style:none;padding:0;margin:6px 0 16px;display:grid;gap:4px}
 .mates li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
@@ -476,6 +477,7 @@ function rDetail(){
   <div class="sh"><div style="flex:1"><h2>${esc(s.name)}</h2><span class="ps">${posTxt(s)}</span>${s.guest?'<span class="tag">Misafir</span>':''} ${flHTML(s)}</div><button class="btn ghost" data-close="1" aria-label="Kapat">Kapat</button></div>
   <div class="grid4"><div><b>${s.m}</b>maç</div><div><b>${s.w}-${s.d}-${s.l}</b>G-B-M</div><div><b>${pct(s)}</b>galibiyet</div><div><b>${s.goals}</b>gol</div></div>
   ${s.badges&&s.badges.length?`<p class="sec">Rozetler</p><div class="mybd">${s.badges.map(b=>`<span>${bIcon(b,26)}${b.n}</span>`).join('')}</div>`:''}
+  ${s.goals?`<p class="sec">Golleri</p><ul class="mates">${matches.slice().sort(byNew).filter(m=>+(m.g||{})[s.id]>0).map(m=>`<li><button class="recm" data-m="${esc(m.id)}">${esc(fmtD(m.date))} · ${+m.sa||0}–${+m.sb||0} ›</button><span>${'⚽'.repeat(Math.min(+m.g[s.id],10))}</span></li>`).join('')}</ul>`:''}
   ${s.m?`<p class="sec">Son maçlar <span class="dir">en güncel →</span></p><div style="margin:6px 0 4px">${formHTML(s.form,10)}</div>`:'<p class="hint">Henüz maç oynamadı.</p>'}
   ${ms.length?`<p class="sec">En iyi anlaştığı takım arkadaşları</p><ul class="mates">${ms.slice(0,3).map(li).join('')}</ul>`+(ms.length>3?`<p class="sec">Birlikte en çok zorlandıkları</p><ul class="mates">${ms.slice(-2).reverse().map(li).join('')}</ul>`:''):s.m?'<p class="hint">Takım arkadaşı istatistiği için aynı kişiyle en az 2 maç gerekiyor.</p>':''}
   <div class="edo"><p class="sec" style="margin-top:18px">Oyuncuyu düzenle</p><form class="edit" id="editForm" style="margin-top:8px"><label>İsim<input id="eName" maxlength="40" value="${esc(s.name)}"></label>
