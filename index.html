@@ -162,6 +162,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .mi .d{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);gap:10px;flex-wrap:wrap}
 .mi .s{font-family:"Barlow Condensed";font-weight:700;font-size:34px;line-height:1;white-space:nowrap;margin-top:-4px}
 .mi .ta{text-align:right}.mi .tl{font-size:14px}
+.rcp{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:10px;flex-wrap:wrap}
+.rcp p{margin:0;font-size:15px;flex:1 1 240px}.rcp b{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:2px}
 .mi .tl b{display:flex;align-items:center;gap:6px;font-size:15px}.mi .ta b{justify-content:flex-end}
 .mi .tl b::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--bib);flex:none}.mi .tl b.t2::before{background:var(--t2)}
 .mi .win b{color:var(--win)}
@@ -379,7 +381,8 @@ function rMatches(){
   <div class="d"><span>${esc(fmtD(m.date))}${wxTxt(m)?' · '+esc(wxTxt(m)):''}</span>
   <span class="edo"><button class="btn ghost" style="min-height:36px" data-editm="${esc(m.id)}">Düzenle</button>
   <button class="btn ghost red" style="min-height:36px" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></span></div>
-  <div class="tl ta ${sa>sb?'win':''}"><b class="t1">Takım 1</b>${names(m.a)}</div><div class="s">${sa} – ${sb}</div><div class="tl ${sb>sa?'win':''}"><b class="t2">Takım 2</b>${names(m.b)}</div></article>`}).join('');
+  <div class="tl ta ${sa>sb?'win':''}"><b class="t1">Takım 1</b>${names(m.a)}</div><div class="s">${sa} – ${sb}</div><div class="tl ${sb>sa?'win':''}"><b class="t2">Takım 2</b>${names(m.b)}</div>
+  ${REC[m.id]?`<div class="rcp"><p><b>Maç raporu</b> ${esc(REC[m.id].join(' '))}</p><button class="btn ghost" style="min-height:36px" data-copy="${esc(m.id)}">Kopyala</button></div>`:''}</article>`}).join('');
 }
 
 function rDetail(){
@@ -426,12 +429,20 @@ const BADGES=[
 const bIcon=(b,z)=>`<svg class="bi" width="${z}" height="${z}" viewBox="0 0 24 24" role="img" aria-label="${b.n}"><title>${b.n}</title><circle cx="12" cy="12" r="12" fill="${b.c}"/>`+
  (b.ic[0]==='#'?`<text x="12" y="16.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="Barlow Condensed,Barlow,sans-serif">${b.ic.slice(1)}</text>`:`<g transform="translate(5.4 5.4) scale(.55)">${IC[b.ic]}</g>`)+'</svg>';
 const miniBadges=s=>{const l=s.badges.filter(b=>b.id!=='ilk');if(!l.length)return'';const sh=l.slice(-4);return `<span class="bdg">${sh.map(b=>`<span class="bt" tabindex="0" data-tip="${b.n}">${bIcon(b,18)}</span>`).join('')}${l.length>4?`<span class="bt" tabindex="0" data-tip="${l.slice(0,-4).map(b=>b.n).join(', ')}"><small>+${l.length-4}</small></span>`:''}</span>`};
+let REC={};
+const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
 function compute2(){
- const all=Object.values(S);
- all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0}));
+ const all=Object.values(S);REC={};
+ all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1}));
+ const snap=s=>({m:s.rm,w:s.rw,ba:s.ba,bw:s.bw,bu:s.bu,rain:s.rain,cold:s.cold,big:s.big});
+ const quiet=['ilk','m10','m25','m50'];
  const asc=matches.slice().sort((x,y)=>-byNew(x,y)).filter(m=>(m.a||[]).some(i=>S[i])&&(m.b||[]).some(i=>S[i]));
- asc.forEach(m=>{const A=(m.a||[]).filter(i=>S[i]),B=(m.b||[]).filter(i=>S[i]),sa=+m.sa||0,sb=+m.sb||0,w=m.w||{};
+ asc.forEach((m,mi)=>{const A=(m.a||[]).filter(i=>S[i]),B=(m.b||[]).filter(i=>S[i]),sa=+m.sa||0,sb=+m.sb||0,w=m.w||{};
   const res=i=>A.includes(i)?(sa>sb?'w':sa<sb?'l':'d'):(sb>sa?'w':sb<sa?'l':'d');
+  const here=all.filter(s=>A.includes(s.id)||B.includes(s.id));
+  const before={};here.forEach(s=>{before[s.id]=new Set(BADGES.filter(b=>b.t(snap(s))).map(b=>b.id))});
+  const deb=[],ret=[],mil=[];
+  here.forEach(s=>{if(s.li<0&&mi>0)deb.push(s.name);else if(s.li>=0&&mi-s.li-1>=3)ret.push([s.name,mi-s.li-1]);s.li=mi;s.rm++;if(res(s.id)==='w')s.rw++;if([10,25,50,100].includes(s.rm))mil.push([s.name,s.rm])});
   all.forEach(s=>{if(!A.includes(s.id)&&!B.includes(s.id)){s.ca=0;return}
    s.ca++;s.ba=Math.max(s.ba,s.ca);const r=res(s.id);s.ga+=A.includes(s.id)?sb:sa;
    if(r==='w'){s.cw++;s.cu++}else if(r==='d'){s.cw=0;s.cu++}else{s.cw=0;s.cu=0}
@@ -439,6 +450,16 @@ function compute2(){
    if(r==='w'){if(w.k==='yagmur')s.rain++;if(w.t!==''&&w.t!=null&&!isNaN(+w.t)&&+w.t<=5)s.cold++;if(Math.abs(sa-sb)>=4)s.big++}
    const opp=A.includes(s.id)?B:A;opp.forEach(j=>{const q=s.vs[j]||(s.vs[j]={n:0,w:0,d:0});q.n++;if(r==='w')q.w++;if(r==='d')q.d++});
   });
+  const out=[];const wp=[];if(w.k==='yagmur')wp.push('yağmur altında');if(w.k==='kar')wp.push('kar altında');
+  if(w.t!==''&&w.t!=null&&!isNaN(+w.t))wp.push(Math.round(+w.t)+'°C\'de');const wps=wp.length?wp.join(', ')+' ':'';
+  out.push((mi===0?'Ligin ilk maçı! ':'')+(sa===sb?`Maç ${wps}${sa}–${sb} berabere bitti.`:`${sa>sb?'Takım 1':'Takım 2'}, ${wps}${Math.max(sa,sb)}–${Math.min(sa,sb)} ${Math.abs(sa-sb)>=4?'farklı ':''}kazandı.`));
+  if(deb.length)out.push(deb.length>1?`İlk maçına çıkanlar: ${andList(deb)}.`:`${deb[0]} ilk maçına çıktı.`);
+  ret.forEach(([n,g])=>out.push(`${n} ${g} maç aradan sonra sahaya döndü.`));
+  const mg={};mil.forEach(([n,k])=>(mg[k]=mg[k]||[]).push(n));Object.keys(mg).forEach(k=>out.push(`${andList(mg[k])} ${k}. maçına çıktı.`));
+  const sg={};here.forEach(s=>{if(s.cw>=3)(sg['w'+s.cw]=sg['w'+s.cw]||[]).push(s.name);else if(s.cu>=5)(sg['u'+s.cu]=sg['u'+s.cu]||[]).push(s.name)});
+  Object.keys(sg).forEach(k=>out.push(`${andList(sg[k])} ${k.slice(1)} maçtır ${k[0]==='w'?'kazanıyor':'yenilmiyor'}.`));
+  BADGES.filter(b=>!quiet.includes(b.id)).forEach(b=>{const ws=here.filter(s=>b.t(snap(s))&&!before[s.id].has(b.id)).map(s=>s.name);if(ws.length)out.push(`Yeni rozet, ${b.n}: ${andList(ws)}.`)});
+  REC[m.id]=out;
  });
  all.forEach(s=>{s.badges=BADGES.filter(b=>b.t(s))});
  return asc;
@@ -539,11 +560,16 @@ $('#mForm').addEventListener('submit',async e=>{e.preventDefault();if(ro)return;
 
 document.addEventListener('click',async e=>{
  if(ro&&e.target.closest('[data-pick],[data-delm],[data-editm],#delP'))return;
- const t=e.target.closest('[data-p],[data-pick],[data-delm],[data-editm],[data-close],#delP');
+ const t=e.target.closest('[data-p],[data-pick],[data-delm],[data-editm],[data-copy],[data-close],#delP');
  if(!t){if(armed){armed=null;rMatches()}return}
  if(t.dataset.close!==undefined&&(t===e.target||t.tagName==='BUTTON')){openId=null;armed=null;$('#ov').innerHTML='';return}
  if(t.dataset.p){openId=t.dataset.p;armed=null;rDetail();const c=$('#ov [data-close].btn');if(c)c.focus();return}
  if(t.dataset.pick){const k=t.dataset.pick;sel[k]=!sel[k]?'a':sel[k]==='a'?'b':undefined;if(!sel[k])delete sel[k];rPick();return}
+ if(t.dataset.copy){const m=matches.find(x=>x.id===t.dataset.copy);if(!m||!REC[m.id])return;
+  const txt=`KAL Pazar Ligi · ${fmtD(m.date)}\nTakım 1 ${+m.sa||0}–${+m.sb||0} Takım 2\n\n${REC[m.id].join('\n')}\n\n${location.origin+location.pathname}`;
+  const done=()=>toast('Kopyalandı, WhatsApp\'a yapıştırabilirsin.');
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}ta.remove();ok?done():toast('Kopyalanamadı.')};
+  try{navigator.clipboard.writeText(txt).then(done,fb)}catch(x){fb()}return}
  if(t.dataset.editm){armed=null;loadMatch(t.dataset.editm);return}
  if(t.dataset.delm){const k='m'+t.dataset.delm;if(armed!==k){armed=k;rMatches();return}armed=null;const dm=t.dataset.delm;if(await del('matches',dm)){toast('Maç silindi.');if(editId===dm)resetForm()}rMatches();return}
  if(t.id==='delP'){const k='p'+openId;if(armed!==k){armed=k;rDetail();return}armed=null;const id=openId;openId=null;$('#ov').innerHTML='';if(await del('players',id))toast('Oyuncu silindi.');return}
