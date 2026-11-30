@@ -620,6 +620,7 @@ function rKulis(asc){
  const best=(f,lab)=>{const v=Math.max(...asc.map(f));const ms=asc.filter(m=>f(m)===v);return [lab,mlab(ms[ms.length-1])]};
  rec.push(best(m=>Math.abs((+m.sa||0)-(+m.sb||0)),'En farklı skor'));
  rec.push(best(m=>(+m.sa||0)+(+m.sb||0),'En gollü maç'));
+ rec.push(best(m=>-((+m.sa||0)+(+m.sb||0)),'En az gollü maç'));
  const pr=(k,lab,suf,min)=>{const v=Math.max(0,...all.map(s=>s[k]));if(v<min)return;const ws=all.filter(s=>s[k]===v);rec.push([lab,`${ws.map(s=>esc(s.name)).join(', ')} · ${v} ${suf}`])};
  pr('bw','En uzun galibiyet serisi','maç',2);pr('bu','En uzun yenilmezlik serisi','maç',2);pr('ba','En uzun katılım serisi','maç',2);pr('m','En çok maça çıkan','maç',1);
  const wx=asc.filter(m=>m.w&&m.w.t!==''&&m.w.t!=null&&!isNaN(+m.w.t));
