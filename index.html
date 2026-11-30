@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="kal-mode" content="viewer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAL Pazar Ligi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: soyunma odası panosu; samimi, net, skor tabelası gibi
+   IDEA: halı sahanın kendisi: çim şeritleri, tebeşir çizgileri, turuncu yelek
+   PICTURE: orta çizginin iki yanına oturan son maç skor tabelası
+   COLOUR and TYPE: çim yeşili baskın, tebeşir beyazı destek, yelek turuncusu vurgu; Barlow Condensed + Barlow
+   LAYOUT: tam genişlik saha bandı, yapışkan sekmeler, 1140px içerik, telefonda tek kolon */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1710);--ink:light-dark(#13241a,#e8f1ea);--mut:light-dark(#56685c,#9fb3a5);
+--line:light-dark(#dce5de,#21382b);--card:light-dark(#f2f6f3,#13261b);
+--turf:#1a6b3c;--chalk:#f4f8f3;--bib:#ff6a13;--win:#1f8a4c;--draw:#9aa39d;--loss:#d4452b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cd{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:32px;text-wrap:balance}h3{font-size:22px}
+.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--bib);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.btn.bib{background:var(--bib);border-color:var(--bib);color:#fff}
+.btn.ghost{background:none}.btn.red{color:var(--loss)}
+.btn:disabled{opacity:.45;cursor:default}
+input,select,textarea{min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+
+/* saha bandı */
+.pitch{position:relative;overflow:hidden;color:var(--chalk);background:repeating-linear-gradient(90deg,#1c703f 0 72px,#176239 72px 144px)}
+.ln{position:absolute;inset:0;pointer-events:none}
+.ln i{position:absolute;border:2px solid rgba(255,255,255,.42)}
+.ln .out{inset:16px;border-radius:3px}
+.ln .half{left:50%;top:16px;bottom:16px;border-width:0 0 0 2px}
+.ln .circ{left:50%;top:50%;width:200px;height:200px;border-radius:50%;transform:translate(-50%,-50%)}
+.ln .bx{top:28%;bottom:28%;width:9%}.ln .l{left:16px;border-left:0}.ln .r{right:16px;border-right:0}
+.pin{position:relative;max-width:1140px;margin:auto;padding:clamp(36px,5vw,60px) max(6vw,36px) clamp(30px,4vw,48px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px}
+.top h1{font-size:clamp(36px,6vw,52px)}
+.top p{margin:0;opacity:.85}
+.brand{display:flex;gap:16px;align-items:center}.logo{width:clamp(56px,9vw,78px);height:auto;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.ro .w{display:none!important}
+.vbar{max-width:1140px;margin:0 auto;padding:0 max(5vw,16px) 32px;font-size:14px;color:var(--mut)}
+.vbar button{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:44px;font-weight:600}
+.top .next{opacity:1;margin-top:8px;font-size:18px}.next b{background:var(--bib);color:#fff;padding:2px 10px;border-radius:6px;font-weight:600}
+.board{margin-top:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0 clamp(14px,3vw,36px)}
+.side{display:grid;gap:6px}.side.a{text-align:right;justify-items:end}
+.tn{font-family:"Barlow Condensed";font-weight:600;font-size:22px;display:inline-flex;align-items:center;gap:8px}
+.tn::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--bib)}
+.side.b .tn::before{background:#fff}
+.big{font-family:"Barlow Condensed";font-weight:700;font-size:clamp(72px,14vw,132px);line-height:.85;font-variant-numeric:tabular-nums}
+.who{font-size:14px;opacity:.85;max-width:34ch}
+.mid{font-size:14px;text-align:center;opacity:.9;display:grid;gap:2px}
+.mvp{grid-column:1/-1;text-align:center;margin-top:16px;font-size:15px}
+.mvp b{background:#fff;color:#13241a;padding:3px 10px;border-radius:6px}
+.empty-b{grid-column:1/-1;text-align:center;display:grid;justify-items:center;gap:10px;padding:10px 0}
+.empty-b .cd{font-size:34px}
+
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:1140px;margin:auto;display:flex;overflow-x:auto;padding:0 max(5vw,12px)}
+nav a{flex:none;padding:14px 16px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;min-height:48px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--bib)}
+.note{max-width:1140px;margin:12px auto 0;padding:0 max(5vw,16px);font-size:14px;color:var(--mut)}
+.note:empty{display:none}
+main{max-width:1140px;margin:auto;padding:24px max(5vw,16px) 64px}
+section>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+section>header p{margin:4px 0 0;color:var(--mut);max-width:62ch}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mut);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.num{text-align:right}
+.rk{color:var(--mut);width:32px}
+.nm{background:none;border:0;padding:0;font-weight:600;cursor:pointer;text-align:left;font-size:17px}
+.nm:hover{text-decoration:underline}
+.ps{display:block;font-size:13px;color:var(--mut)}
+.rt{font-family:"Barlow Condensed";font-size:24px}
+tr.top3 .rk{color:var(--bib);font-weight:700}
+.form{display:inline-flex;gap:3px}
+.f{width:22px;height:22px;border-radius:5px;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.f.w{background:var(--win)}.f.d{background:var(--draw)}.f.l{background:var(--loss)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pc{border:0;border-radius:14px 14px 44px 44px;padding:14px 14px 22px;color:#fff;text-align:left;cursor:pointer;min-height:210px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(165deg,#24804b,#0e4426);box-shadow:0 6px 16px -10px rgba(0,0,0,.5)}
+.pc.g{background:linear-gradient(165deg,#e2b443,#8a6413);color:#231a03}
+.pc.s{background:linear-gradient(165deg,#c9d2d6,#6f7c84);color:#141b1f}
+.pc.z{background:linear-gradient(165deg,#c98a5a,#6e3f1d)}
+.pc .r{font-family:"Barlow Condensed";font-weight:700;font-size:26px;line-height:1}
+.fl{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;background:var(--card);border:1px solid var(--line)}
+.fl.k4{background:var(--win);border-color:var(--win);color:#fff}.fl.k3{background:#cfe9d8;border-color:#cfe9d8;color:#13241a}
+.mi.ed{border-color:var(--bib)}
+.pc .p{font-size:13px;font-weight:600;opacity:.85}
+.pc .ini{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-family:"Barlow Condensed";font-size:26px;align-self:center;margin:2px 0}
+.pc .n{font-family:"Barlow Condensed";font-size:22px;text-align:center;border-top:1px solid currentColor;padding-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .st{display:flex;justify-content:space-around;font-size:13px;text-align:center}
+.pc .st b{display:block;font-size:17px}
+
+.addrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+.addrow label{flex:1 1 200px}
+.chk{flex-direction:row;display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;color:var(--ink);cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--bib)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--bib);color:#fff;margin-left:6px;vertical-align:middle}
+.pc .tag{margin:0;align-self:flex-start}
+.away{background:var(--card);border-radius:14px;padding:14px 16px;margin:8px 0 24px}
+.away h3{font-size:20px;margin-bottom:8px}
+.away .chips .chip{cursor:pointer}.away .chip small{color:var(--mut);margin-left:6px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:500}
+.chip.a{background:var(--bib);border-color:var(--bib);color:#fff}
+.chip.b{background:#fff;border-color:#13241a;color:#13241a}
+.chip.on{background:var(--turf);border-color:var(--turf);color:#fff}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.mform{display:grid;gap:18px;background:var(--card);border-radius:16px;padding:clamp(16px,3vw,24px);margin-bottom:32px}
+.scorebox{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.scorebox input.sc{width:96px;font-family:"Barlow Condensed";font-size:28px;text-align:center}
+.err{color:var(--loss);font-size:14px;margin:0}
+.mlist{display:grid;gap:12px}
+.mi{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 14px;align-items:center}
+.mi .d{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);gap:10px;flex-wrap:wrap}
+.mi .s{font-family:"Barlow Condensed";font-weight:700;font-size:34px;white-space:nowrap}
+.mi .ta{text-align:right}.mi .tl{font-size:14px}
+.mi .tl b{display:block;font-size:15px}
+.mi .win b{color:var(--win)}
+
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut);display:grid;gap:12px;justify-items:center}
+
+.ov{position:fixed;inset:0;background:rgba(5,15,9,.55);display:grid;place-items:center;padding:14px;z-index:30}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px;padding:22px}
+.sh{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.sh .r{font-family:"Barlow Condensed";font-size:56px;font-weight:700;line-height:.9;color:var(--bib)}
+.grid4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.grid4 div{background:var(--card);border-radius:10px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.grid4 b{display:block;font-family:"Barlow Condensed";font-size:26px;color:var(--ink)}
+.spark{width:100%;height:80px;display:block;margin:6px 0 2px}
+.mates{list-style:none;padding:0;margin:6px 0 16px;display:grid;gap:4px}
+.mates li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.sec{font-size:14px;color:var(--mut);margin:14px 0 0;font-weight:600}
+.edit{display:flex;flex-wrap:wrap;gap:10px;align-items:end;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+.edit label{flex:1 1 160px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#13241a;color:#fff;padding:10px 18px;border-radius:10px;z-index:40;font-weight:500;max-width:90vw}
+.toast:empty{display:none}
+@media(max-width:600px){
+ .ln .bx{display:none}.ln .circ{width:130px;height:130px}
+ .tn{font-size:18px}.who{font-size:13px}
+ .hide-s{display:none}
+ .mi .s{font-size:28px}
+}
+@media(prefers-reduced-motion:no-preference){.pc{transition:transform .15s}.pc:hover{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<header class="pitch">
+ <div class="ln" aria-hidden="true"><i class="out"></i><i class="half"></i><i class="circ"></i><i class="bx l"></i><i class="bx r"></i></div>
+ <div class="pin">
+  <div class="top"><div class="brand"><svg class="logo" viewBox="0 0 64 72" aria-hidden="true"><path d="M9 5 21 15q11-5 22 0L55 5v35c0 18-11 29-23 29S9 58 9 40Z" fill="#0f4a2a" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 44c3 12 10 19 18 19s15-7 18-19c-5 5-11 7-18 7s-13-2-18-7Z" fill="#fff" fill-opacity=".14"/><path d="M24 52l4 3 4-3 4 3 4-3M27 58l5 3 5-3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.5" cy="31" r="9.5" fill="#fff"/><circle cx="41.5" cy="31" r="9.5" fill="#fff"/><circle cx="22.5" cy="31" r="5.2" fill="#ff6a13"/><circle cx="41.5" cy="31" r="5.2" fill="#ff6a13"/><circle cx="22.5" cy="31" r="2.6" fill="#13241a"/><circle cx="41.5" cy="31" r="2.6" fill="#13241a"/><circle cx="21.3" cy="29.6" r="1" fill="#fff"/><circle cx="40.3" cy="29.6" r="1" fill="#fff"/><path d="M14 22q8-4 15 3M50 22q-8-4-15 3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M28.5 39h7L32 46Z" fill="#ff6a13" stroke="#13241a" stroke-width=".8" stroke-linejoin="round"/></svg><div><h1>KAL Pazar Ligi</h1><p class="next" id="next"></p></div></div><p id="counts"></p></div>
+  <div class="board" id="board"><div class="empty-b"><p class="cd">Yükleniyor…</p></div></div>
+ </div>
+</header>
+<nav><div class="in">
+ <a href="#siralama" data-v="siralama">Form</a>
+ <a href="#oyuncular" data-v="oyuncular">Oyuncular</a>
+ <a href="#maclar" data-v="maclar">Maçlar</a>
+</div></nav>
+<p class="note" id="note"></p>
+<main>
+ <section id="v-siralama">
+  <header><div><h2>Form durumu</h2><p>Form, son 5 maça bakar: galibiyet 3, beraberlik 1 sayılır. Kötü geçen birkaç pazar, birkaç iyi maçla hemen telafi olur.</p></div></header>
+  <div id="lb"></div>
+ </section>
+
+ <section id="v-oyuncular" hidden>
+  <header><div><h2>Oyuncular</h2><p>Karta dokun: istatistikler, son maçlar ve en iyi anlaştığı takım arkadaşları.</p></div></header>
+  <form class="addrow w" id="addForm">
+   <label>İsim<input id="pName" autocomplete="off" maxlength="40" placeholder="Örn. Emre"></label>
+   <label style="flex:0 1 170px">Mevki<select id="pPos"></select></label>
+   <label class="chk"><input type="checkbox" id="pGuest"> Misafir</label>
+   <button class="btn bib" type="submit">Oyuncu ekle</button>
+  </form>
+  <div id="away"></div>
+  <div id="cards"></div>
+ </section>
+
+ <section id="v-maclar" hidden>
+  <header class="w"><div><h2 id="mTitle">Maç gir</h2><p>Oyuncuya bir kez dokun: Takım 1. İki kez: Takım 2. Üçüncüde kadrodan çıkar.</p></div></header>
+  <form class="mform w" id="mForm">
+   <label style="max-width:220px">Tarih<input type="date" id="mDate"></label>
+   <div><div class="chips" id="pick"></div><p class="hint" id="pickInfo"></p></div>
+   <div class="scorebox">
+    <label>Takım 1<input class="sc" type="number" id="sa" min="0" max="99" inputmode="numeric" placeholder="0"></label>
+    <span class="cd" style="font-size:28px;padding-bottom:6px">–</span>
+    <label>Takım 2<input class="sc" type="number" id="sb" min="0" max="99" inputmode="numeric" placeholder="0"></label>
+   </div>
+   <div class="scorebox">
+    <label style="flex:0 1 200px">Hava (isteğe bağlı)<select id="wK"><option value="">Seçilmedi</option><option value="acik">Açık</option><option value="parcali">Parçalı bulutlu</option><option value="bulutlu">Bulutlu</option><option value="yagmur">Yağmurlu</option><option value="kar">Karlı</option></select></label>
+    <label style="flex:0 1 130px">Sıcaklık °C<input type="number" id="wT" min="-20" max="45" inputmode="numeric" placeholder="12"></label>
+   </div>
+   <p class="err" id="mErr"></p>
+   <div class="acts"><button class="btn bib" type="submit" id="mSave">Maçı kaydet</button><button class="btn ghost" type="button" id="mClear">Kadroyu temizle</button><button class="btn ghost" type="button" id="mCancel" hidden>Düzenlemeden vazgeç</button></div>
+  </form>
+  <h2 style="margin-bottom:14px">Geçmiş maçlar</h2>
+  <div class="mlist" id="mlist"></div>
+ </section>
+
+</main>
+<div id="ov"></div>
+<div class="vbar" id="vbar"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const VIEWER=!!document.querySelector('meta[name=kal-mode][content=viewer]');
+let GH=null,ghSave=null,ghChain=Promise.resolve();
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mkid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const POS={her:'Her yer',kal:'Kaleci',def:'Defans',ort:'Orta saha',for:'Forvet'};
+const VIEWS=['siralama','oyuncular','maclar'];
+const RES={w:'G',d:'B',l:'M'};
+let db=null,players=[],matches=[],S={},order=[],loaded={p:false,m:false},local=false;
+let ro=false,canW=null,preview=false,sel={},editId=null,openId=null,armed=null,toastT=null;
+const WX={acik:'Açık',parcali:'Parçalı bulutlu',bulutlu:'Bulutlu',yagmur:'Yağmurlu',kar:'Karlı'};
+const wxTxt=m=>{const w=m.w||{};const p=[WX[w.k],(w.t!==''&&w.t!=null&&!isNaN(+w.t))?Math.round(+w.t)+'°C':''].filter(Boolean);return p.join(', ')};
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const sunday=()=>{const d=new Date();d.setDate(d.getDate()-d.getDay());return ymd(d)};
+const fmtD=s=>{const d=new Date(s+'T12:00:00');return isNaN(d)?s:d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'})};
+const fk=s=>!s.m?0:s.fr>=.8?4:s.fr>=.53?3:s.fr>=.27?2:1;
+const FL=['Yeni','Toparlanıyor','İdare eder','Formda','Çok formda'];
+const flHTML=s=>`<span class="fl k${fk(s)}">${FL[fk(s)]}</span>`;
+const pct=s=>s.m?Math.round(s.w/s.m*100)+'%':'–';
+const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('tr');
+const nameOf=i=>S[i]?S[i].name:'';
+const byNew=(x,y)=>(y.date||'').localeCompare(x.date||'')||(y.ts||0)-(x.ts||0);
+
+function toast(t){$('#toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').textContent='',3200)}
+function errMsg(e){const c=e&&e.code;return c==='quota_exceeded'?'Depolama dolu, eski maçları silmek gerekebilir.':c==='invalid_argument'?'Kaydedilemedi: bu sayfada düzenleme iznin olmayabilir.':'Kaydedilemedi, bağlantını kontrol edip tekrar dene.'}
+
+function compute(){
+ S={};
+ players.forEach(p=>{S[p.id]={id:p.id,name:String(p.name||'?'),pos:POS[p.pos]?p.pos:'her',guest:!!p.guest,m:0,w:0,d:0,l:0,form:[],mates:{}}});
+ matches.slice().sort((x,y)=>-byNew(x,y)).forEach(m=>{
+  const A=(m.a||[]).filter(i=>S[i]),B=(m.b||[]).filter(i=>S[i]);
+  if(!A.length||!B.length)return;
+  const sa=+m.sa||0,sb=+m.sb||0;
+  const ra=sa>sb?1:sa<sb?0:.5;
+  const apply=(t,res)=>{t.forEach(i=>{const s=S[i];s.m++;s[res]++;s.form.push(res);
+   t.forEach(j=>{if(j===i)return;const q=s.mates[j]||(s.mates[j]={n:0,w:0});q.n++;if(res==='w')q.w++})})};
+  apply(A,ra===1?'w':ra===0?'l':'d');
+  apply(B,ra===0?'w':ra===1?'l':'d');
+ });
+ Object.values(S).forEach(s=>{const f=s.form.slice(-5);s.fr=f.length?f.reduce((a,r)=>a+(r==='w'?3:r==='d'?1:0),0)/(3*f.length):0});
+ const asc=matches.slice().sort((x,y)=>-byNew(x,y));
+ Object.values(S).forEach(s=>{let last=-1;asc.forEach((m,k)=>{if((m.a||[]).includes(s.id)||(m.b||[]).includes(s.id))last=k});
+  const p=players.find(x=>x.id===s.id)||{};s.miss=last>=0?asc.length-1-last:asc.filter(m=>(m.ts||0)>(p.ts||0)).length;s.never=last<0});
+ order=Object.values(S).sort((x,y)=>x.guest-y.guest||(y.m>0)-(x.m>0)||y.fr-x.fr||(y.w/(y.m||1))-(x.w/(x.m||1))||x.name.localeCompare(y.name,'tr'));
+}
+const formHTML=(f,n)=>'<span class="form">'+f.slice(-n).map(r=>`<span class="f ${r}" title="${{w:'Galibiyet',d:'Beraberlik',l:'Mağlubiyet'}[r]}">${RES[r]}</span>`).join('')+'</span>';
+
+function rNext(){const d=new Date();d.setHours(12,0,0,0);const add=(7-d.getDay())%7;d.setDate(d.getDate()+add);
+ const t=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
+ $('#next').innerHTML=`Sonraki maç: <b>${esc(t)}</b> · ${add===0?'bugün':add===1?'yarın':add+' gün kaldı'}`}
+function rTop(){
+ rNext();
+ $('#counts').textContent=players.length?`${players.length} oyuncu · ${matches.length} maç`:'';
+ const b=$('#board');
+ if(!loaded.p||!loaded.m){b.innerHTML='<div class="empty-b"><p class="cd">Yükleniyor…</p></div>';return}
+ const last=matches.slice().sort(byNew)[0];
+ if(!last){b.innerHTML=`<div class="empty-b"><p class="cd">Henüz maç yok</p><p style="margin:0">${players.length?'İlk pazarın skorunu gir, tablo kendini kursun.':'Önce oyuncuları ekle, sonra ilk maçı gir.'}</p><a class="btn bib w" style="display:inline-grid;place-items:center;text-decoration:none" href="#${players.length?'maclar':'oyuncular'}">${players.length?'Maç gir':'Oyuncu ekle'}</a></div>`;return}
+ const names=ids=>(ids||[]).map(nameOf).filter(Boolean).map(esc).join(', ');
+ b.innerHTML=`<div class="side a"><span class="tn">Takım 1</span><span class="big">${+last.sa||0}</span><span class="who">${names(last.a)}</span></div>
+  <div class="mid"><span>Son maç</span><b>${esc(fmtD(last.date))}</b>${wxTxt(last)?`<span>${esc(wxTxt(last))}</span>`:''}</div>
+  <div class="side b"><span class="tn">Takım 2</span><span class="big">${+last.sb||0}</span><span class="who">${names(last.b)}</span></div>
+`;
+}
+
+function rLB(){
+ const el=$('#lb');
+ if(!loaded.p){el.innerHTML='';return}
+ if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Tablo boş. Önce oyuncuları ekle.</p><a class="btn bib w" style="display:inline-grid;place-items:center;text-decoration:none" href="#oyuncular">Oyuncu ekle</a></div>';return}
+ el.innerHTML=`<div class="scroll"><table><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5</th></tr></thead><tbody>`+
+ order.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ps">${POS[s.pos]}</span></td>
+  <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
+  <td class="hide-s">${s.m?formHTML(s.form,5):'<span class="ps">henüz oynamadı</span>'}</td></tr>`).join('')+'</tbody></table></div>';
+}
+
+const tier=s=>fk(s)===4?'g':'';
+function rAway(){
+ const el=$('#away');const list=Object.values(S).filter(s=>s.miss>=3&&!s.guest).sort((x,y)=>y.miss-x.miss||x.name.localeCompare(y.name,'tr'));
+ el.innerHTML=list.length?`<div class="away"><h3>Bir süredir gelmeyenler</h3><div class="chips">${list.map(s=>`<button class="chip" data-p="${esc(s.id)}">${esc(s.name)}<small>${s.never?'hiç gelmedi · ':''}${s.miss} maçtır yok</small></button>`).join('')}</div><p class="hint">Son 3 ya da daha fazla maçı kaçıranlar burada görünür.</p></div>`:'';
+}
+function rCards(){
+ const el=$('#cards');
+ if(!loaded.p){el.innerHTML='';return}
+ if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok. Yukarıdan ekle ya da toplu ekle\'yi kullan.</p></div>';return}
+ el.innerHTML='<div class="cards">'+order.map(s=>`<button class="pc ${tier(s)}" data-p="${esc(s.id)}" aria-label="${esc(s.name)} kartı">
+  <span class="r">${FL[fk(s)]}</span><span class="p">${POS[s.pos]}</span>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ini">${esc(ini(s.name))}</span>
+  <span class="n">${esc(s.name)}</span><span class="st"><span><b>${s.m}</b>maç</span><span><b>${pct(s)}</b>galibiyet</span></span><span style="text-align:center;min-height:22px">${s.m?formHTML(s.form,5):''}</span></button>`).join('')+'</div>';
+}
+
+function rPick(){
+ const ps=order.slice().sort((x,y)=>x.name.localeCompare(y.name,'tr'));
+ Object.keys(sel).forEach(k=>{if(!S[k])delete sel[k]});
+ $('#pick').innerHTML=ps.length?ps.map(s=>`<button type="button" class="chip ${sel[s.id]||''}" data-pick="${esc(s.id)}" aria-pressed="${!!sel[s.id]}">${esc(s.name)}${s.guest?' <small>(misafir)</small>':''}</button>`).join(''):'<p class="hint" style="margin:0">Önce Oyuncular sekmesinden oyuncu ekle.</p>';
+ const a=Object.keys(sel).filter(k=>sel[k]==='a'),b=Object.keys(sel).filter(k=>sel[k]==='b');
+ $('#pickInfo').textContent=`Takım 1: ${a.length} kişi · Takım 2: ${b.length} kişi`;
+}
+
+function rMatches(){
+ const el=$('#mlist');
+ if(!loaded.m){el.innerHTML='';return}
+ if(!matches.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz kayıtlı maç yok.</p></div>';return}
+ const names=ids=>(ids||[]).map(nameOf).filter(Boolean).map(esc).join(', ')||'<span class="ps">silinmiş oyuncular</span>';
+ el.innerHTML=matches.slice().sort(byNew).map(m=>{const sa=+m.sa||0,sb=+m.sb||0;return `<article class="mi ${editId===m.id?'ed':''}">
+  <div class="d"><span>${esc(fmtD(m.date))}${wxTxt(m)?' · '+esc(wxTxt(m)):''}</span>
+  <span class="w"><button class="btn ghost" style="min-height:36px" data-editm="${esc(m.id)}">Düzenle</button>
+  <button class="btn ghost red" style="min-height:36px" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></span></div>
+  <div class="tl ta ${sa>sb?'win':''}"><b>Takım 1</b>${names(m.a)}</div><div class="s">${sa} – ${sb}</div><div class="tl ${sb>sa?'win':''}"><b>Takım 2</b>${names(m.b)}</div></article>`}).join('');
+}
+
+function rDetail(){
+ const s=S[openId];const ov=$('#ov');
+ if(!s){ov.innerHTML='';openId=null;return}
+ const ms=Object.entries(s.mates).filter(([j,q])=>S[j]&&q.n>=2).map(([j,q])=>({j,n:q.n,p:q.w/q.n})).sort((x,y)=>y.p-x.p||y.n-x.n);
+ const li=o=>`<li><span>${esc(nameOf(o.j))}</span><span>${o.n} maçta %${Math.round(o.p*100)}</span></li>`;
+ ov.innerHTML=`<div class="ov" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.name)}">
+  <div class="sh"><div style="flex:1"><h2>${esc(s.name)}</h2><span class="ps">${POS[s.pos]}</span>${s.guest?'<span class="tag">Misafir</span>':''} ${flHTML(s)}</div><button class="btn ghost" data-close="1" aria-label="Kapat">Kapat</button></div>
+  <div class="grid4"><div><b>${s.m}</b>maç</div><div><b>${s.w}-${s.d}-${s.l}</b>G-B-M</div><div><b>${pct(s)}</b>galibiyet</div></div>
+  ${s.m?`<p class="sec">Son maçlar</p><div style="margin:6px 0 4px">${formHTML(s.form,10)}</div>`:'<p class="hint">Henüz maç oynamadı.</p>'}
+  ${ms.length?`<p class="sec">En iyi anlaştığı takım arkadaşları</p><ul class="mates">${ms.slice(0,3).map(li).join('')}</ul>`+(ms.length>3?`<p class="sec">Birlikte en çok zorlandıkları</p><ul class="mates">${ms.slice(-2).reverse().map(li).join('')}</ul>`:''):s.m?'<p class="hint">Takım arkadaşı istatistiği için aynı kişiyle en az 2 maç gerekiyor.</p>':''}
+  <div class="w"><p class="sec" style="margin-top:18px">Oyuncuyu düzenle</p><form class="edit" id="editForm" style="margin-top:8px"><label>İsim<input id="eName" maxlength="40" value="${esc(s.name)}"></label>
+  <label style="flex:0 1 150px">Mevki<select id="ePos">${Object.entries(POS).map(([k,v])=>`<option value="${k}" ${k===s.pos?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label class="chk"><input type="checkbox" id="eGuest" ${s.guest?'checked':''}> Misafir</label><button class="btn" type="submit">Kaydet</button><button class="btn ghost red" type="button" id="delP">${armed==='p'+s.id?'Emin misin? Sil':'Oyuncuyu sil'}</button></form>
+  ${armed==='p'+s.id&&s.m?'<p class="hint">Silinirse oynadığı maçlar istatistiklerden de düşer.</p>':''}</div>
+ </div></div>`;
+}
+
+function refresh(){compute();rTop();rLB();rAway();rCards();rPick();rMatches();if(openId)rDetail()}
+
+async function put(col,id,data){
+ if(db){try{await db.collection(col).doc(id).set(data);return true}catch(e){toast(errMsg(e));return false}}
+ const arr=col==='players'?players:matches,i=arr.findIndex(x=>x.id===id),o=Object.assign({},data,{id});
+ if(i<0)arr.push(o);else arr[i]=o;refresh();
+ return ghSave?ghSave((col==='players'?'Oyuncu ':'Maç ')+(i<0?'eklendi':'güncellendi')):true;
+}
+async function del(col,id){
+ if(db){try{await db.collection(col).doc(id).delete();return true}catch(e){toast(errMsg(e));return false}}
+ const arr=col==='players'?players:matches,i=arr.findIndex(x=>x.id===id);if(i>=0)arr.splice(i,1);refresh();
+ return ghSave?ghSave((col==='players'?'Oyuncu':'Maç')+' silindi'):true;
+}
+const exists=n=>players.some(p=>String(p.name||'').toLocaleLowerCase('tr')===n.toLocaleLowerCase('tr'));
+async function addPlayer(n,pos,guest){
+ n=n.trim().slice(0,40);if(!n)return false;
+ if(exists(n)){toast(n+' zaten listede.');return false}
+ const p={name:n,pos,guest:!!guest,ts:Date.now()};
+ return put('players',mkid('p'),p);
+}
+
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'siralama';
+ VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
+ document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+
+$('#pPos').innerHTML=Object.entries(POS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#mDate').value=sunday();
+window.addEventListener('hashchange',()=>{route();window.scrollTo({top:document.querySelector('nav').offsetTop})});
+route();
+
+$('#addForm').addEventListener('submit',async e=>{e.preventDefault();if(ro)return;const n=$('#pName').value;if(!n.trim())return;
+ if(await addPlayer(n,$('#pPos').value,$('#pGuest').checked)){$('#pName').value='';$('#pGuest').checked=false;$('#pName').focus();toast(n.trim()+' eklendi.')}});
+$('#mClear').addEventListener('click',()=>{sel={};$('#mErr').textContent='';rPick()});
+function resetForm(){editId=null;sel={};['#sa','#sb','#wK','#wT'].forEach(q=>$(q).value='');$('#mDate').value=sunday();$('#mErr').textContent='';
+ $('#mTitle').textContent='Maç gir';$('#mSave').textContent='Maçı kaydet';$('#mCancel').hidden=true;rPick();rMatches()}
+function loadMatch(id){const m=matches.find(x=>x.id===id);if(!m)return;editId=id;sel={};
+ (m.a||[]).forEach(i=>{if(S[i])sel[i]='a'});(m.b||[]).forEach(i=>{if(S[i])sel[i]='b'});
+ $('#mDate').value=m.date||sunday();$('#sa').value=+m.sa||0;$('#sb').value=+m.sb||0;
+ const w=m.w||{};$('#wK').value=WX[w.k]?w.k:'';$('#wT').value=(w.t===''||w.t==null)?'':w.t;$('#mErr').textContent='';
+ $('#mTitle').textContent='Maçı düzenle · '+fmtD(m.date);$('#mSave').textContent='Değişiklikleri kaydet';$('#mCancel').hidden=false;
+ rPick();rMatches();$('#v-maclar').scrollIntoView({behavior:'smooth'})}
+$('#mCancel').addEventListener('click',resetForm);
+$('#mForm').addEventListener('submit',async e=>{e.preventDefault();if(ro)return;
+ const a=Object.keys(sel).filter(k=>sel[k]==='a'),b=Object.keys(sel).filter(k=>sel[k]==='b');
+ const sa=$('#sa').value,sb=$('#sb').value,date=$('#mDate').value;
+ const err=!date?'Tarihi seç.':!a.length||!b.length?'İki takıma da en az bir oyuncu seç.':sa===''||sb===''?'Skoru gir.':(+sa<0||+sb<0||!Number.isInteger(+sa)||!Number.isInteger(+sb))?'Skor 0 veya pozitif tam sayı olmalı.':'';
+ $('#mErr').textContent=err;if(err)return;
+ const old=editId&&matches.find(x=>x.id===editId);const id=old?old.id:mkid('m');
+ if(await put('matches',id,{date,a,b,sa:+sa,sb:+sb,w:{k:$('#wK').value,t:$('#wT').value===''?'':+$('#wT').value},ts:old&&old.ts?old.ts:Date.now()})){
+  resetForm();toast(old?'Maç güncellendi.':'Maç kaydedildi.');window.scrollTo({top:0,behavior:'smooth'})}
+});
+
+document.addEventListener('click',async e=>{
+ if(ro&&e.target.closest('[data-pick],[data-delm],[data-editm],#delP'))return;
+ const t=e.target.closest('[data-p],[data-pick],[data-delm],[data-editm],[data-close],#delP');
+ if(!t){if(armed){armed=null;rMatches()}return}
+ if(t.dataset.close!==undefined&&(t===e.target||t.tagName==='BUTTON')){openId=null;armed=null;$('#ov').innerHTML='';return}
+ if(t.dataset.p){openId=t.dataset.p;armed=null;rDetail();const c=$('#ov [data-close].btn');if(c)c.focus();return}
+ if(t.dataset.pick){const k=t.dataset.pick;sel[k]=!sel[k]?'a':sel[k]==='a'?'b':undefined;if(!sel[k])delete sel[k];rPick();return}
+ if(t.dataset.editm){armed=null;loadMatch(t.dataset.editm);return}
+ if(t.dataset.delm){const k='m'+t.dataset.delm;if(armed!==k){armed=k;rMatches();return}armed=null;const dm=t.dataset.delm;if(await del('matches',dm)){toast('Maç silindi.');if(editId===dm)resetForm()}rMatches();return}
+ if(t.id==='delP'){const k='p'+openId;if(armed!==k){armed=k;rDetail();return}armed=null;const id=openId;openId=null;$('#ov').innerHTML='';if(await del('players',id))toast('Oyuncu silindi.');return}
+});
+document.addEventListener('submit',async e=>{if(e.target.id!=='editForm')return;e.preventDefault();if(ro)return;
+ const n=$('#eName').value.trim().slice(0,40),p=players.find(x=>x.id===openId);if(!n||!p)return;
+ if(n.toLocaleLowerCase('tr')!==String(p.name).toLocaleLowerCase('tr')&&exists(n)){toast(n+' zaten listede.');return}
+ if(await put('players',p.id,{name:n,pos:$('#ePos').value,guest:$('#eGuest').checked,ts:p.ts||Date.now()}))toast('Kaydedildi.')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId){openId=null;armed=null;$('#ov').innerHTML=''}});
+
+refresh();
+const note=t=>$('#note').textContent=t;
+const stamp=u=>{const d=new Date(u);note(isNaN(d)?'':'Son güncelleme: '+d.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))};
+try{preview=localStorage.getItem('kal-preview')==='1'}catch(e){}
+const mkBtn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',f);return b};
+const togglePreview=()=>{preview=!preview;try{localStorage.setItem('kal-preview',preview?'1':'')}catch(e){}if(preview)resetForm();applyMode();if(openId)rDetail()};
+function applyMode(){
+ if(VIEWER)canW=!!(GH&&GH.ok);
+ ro=canW===false||preview;document.body.classList.toggle('ro',ro);
+ const v=$('#vbar');v.textContent='';
+ if(VIEWER){
+  if(!canW){v.append(mkBtn('Yönetici girişi',openLogin));return}
+  v.append(preview?'İzleyici görünümündesin. ':'Yönetici modundasın. ',mkBtn(preview?'Düzenlemeye dön':'İzleyici olarak gör',togglePreview),' · ',
+   mkBtn('Çıkış yap',()=>{try{localStorage.removeItem('kal-gh')}catch(e){}GH=null;ghSave=null;preview=false;applyMode();loadPublic()}));return}
+ if(canW===false)return;
+ if(preview)v.append('Şu an izleyici görünümündesin. ');v.append(mkBtn(preview?'Düzenleme moduna dön':'Arkadaşların nasıl görecek? İzleyici olarak gör',togglePreview))}
+const setData=j=>{players=Array.isArray(j.players)?j.players:[];matches=Array.isArray(j.matches)?j.matches:[];loaded.p=loaded.m=true;if(j.updated)stamp(j.updated)};
+function loadPublic(){fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{setData(j);refresh()})
+ .catch(()=>{loaded.p=loaded.m=true;note('Veriler yüklenemedi, biraz sonra tekrar dene.');refresh()})}
+const ghApi=()=>`https://api.github.com/repos/${encodeURIComponent(GH.o)}/${encodeURIComponent(GH.r)}/contents/data.json`;
+const ghHdr=()=>({Authorization:'Bearer '+GH.t,Accept:'application/vnd.github+json'});
+const b64e=str=>{const u=new TextEncoder().encode(str);let b='';for(let k=0;k<u.length;k+=32768)b+=String.fromCharCode.apply(null,u.subarray(k,k+32768));return btoa(b)};
+const b64d=b=>{const bin=atob(String(b).replace(/\s/g,''));const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new TextDecoder().decode(u)};
+async function ghLoad(){const r=await fetch(ghApi()+'?t='+Date.now(),{headers:ghHdr(),cache:'no-store'});if(!r.ok)throw r.status;
+ const j=await r.json();GH.sha=j.sha;setData(JSON.parse(b64d(j.content)));refresh()}
+function ghSaveFn(msg){const p=ghChain.then(async()=>{
+  const body={message:msg,content:b64e(JSON.stringify({updated:new Date().toISOString(),players,matches},null,1)),sha:GH.sha};
+  const r=await fetch(ghApi(),{method:'PUT',headers:ghHdr(),body:JSON.stringify(body)});if(!r.ok)throw r.status;
+  const j=await r.json();GH.sha=j.content&&j.content.sha;stamp(new Date().toISOString());return true})
+ .catch(e=>{toast(e===409||e===422?'Veri başka yerden değişmiş; sayfayı yenileyip tekrar dene.':'Kaydedilemedi. İnternetini kontrol edip sayfayı yenile.');return false});
+ ghChain=p;return p}
+function openLogin(){$('#ov').innerHTML=`<div class="ov" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="Yönetici girişi">
+ <div class="sh"><div style="flex:1"><h2>Yönetici girişi</h2><span class="ps">Bilgiler sadece bu cihazda saklanır.</span></div><button class="btn ghost" data-close="1">Kapat</button></div>
+ <form id="ghForm" style="display:grid;gap:12px"><label>GitHub kullanıcı adı<input id="ghO" autocomplete="username" required></label>
+ <label>Repo adı<input id="ghR" value="kal-pazar-ligi" required></label>
+ <label>Erişim anahtarı (token)<input id="ghT" type="password" autocomplete="current-password" required></label>
+ <p class="err" id="ghErr"></p><button class="btn bib" type="submit">Giriş yap</button></form></div></div>`;$('#ghO').focus()}
+document.addEventListener('submit',async e=>{if(e.target.id!=='ghForm')return;e.preventDefault();
+ GH={o:$('#ghO').value.trim(),r:$('#ghR').value.trim(),t:$('#ghT').value.trim()};$('#ghErr').textContent='Bağlanılıyor…';
+ try{await ghLoad();GH.ok=true;try{localStorage.setItem('kal-gh',JSON.stringify({o:GH.o,r:GH.r,t:GH.t,ok:true}))}catch(x){}
+  ghSave=ghSaveFn;$('#ov').innerHTML='';applyMode();toast('Yönetici modu açık.')}
+ catch(s){GH=null;$('#ghErr').textContent=s===401?'Token geçersiz.':s===404?'Repo ya da data.json bulunamadı, ya da token bu repoya erişemiyor.':'Bağlanamadı, bilgileri kontrol et.'}});
+if(VIEWER){
+ try{const g=JSON.parse(localStorage.getItem('kal-gh')||'null');if(g&&g.ok&&g.t)GH=g}catch(e){}
+ applyMode();
+ if(GH){ghSave=ghSaveFn;ghLoad().catch(s=>{toast(s===401?'Token geçersiz, tekrar giriş yap.':'GitHub\'a ulaşılamadı, şimdilik sadece görüntüleme.');GH=null;ghSave=null;applyMode();loadPublic()})}
+ else loadPublic();
+}else{
+applyMode();
+(async()=>{try{const u=await claude.use('user');if(u){const c=await u.can('data.write');canW=c===false?false:c===true?true:null}}catch(e){}applyMode()})();
+(async()=>{
+ try{db=window.claude&&claude.use?await claude.use('db'):null}catch(e){db=null}
+ if(!db){local=true;loaded.p=loaded.m=true;note('Bu görünümde kayıt yapılamıyor: eklediklerin sadece sayfa açıkken durur. Kalıcı kayıt için claude.ai\'de oturum açıkken aç.');refresh();return}
+ const timer=setTimeout(()=>note('Veriye henüz ulaşılamıyor; gösterilenler güncel olmayabilir.'),10000);
+ let okP=false,okM=false;const done=()=>{if(okP&&okM){clearTimeout(timer);note('')}};
+ const fail=e=>{clearTimeout(timer);loaded.p=loaded.m=true;note(e&&e.code==='revoked'?'Bu sayfaya erişim kapandı.':'Veriler yüklenemedi. Sayfayı daha sonra tekrar aç.');refresh()};
+ db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));loaded.p=true;if(!s.metadata.fromCache){okP=true;done()}refresh()},fail);
+ db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));loaded.m=true;if(!s.metadata.fromCache){okM=true;done()}refresh()},fail);
+})();
+}
+}
+</script>
+</body>
+</html>
