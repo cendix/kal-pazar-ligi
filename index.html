@@ -84,6 +84,7 @@ td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .rt{font-family:"Barlow Condensed";font-size:24px}
 tr.top3 .rk{color:var(--bib);font-weight:700}
 .form{display:inline-flex;gap:3px}
+.dir{font-weight:500;font-size:12px;color:var(--mut);margin-left:4px;white-space:nowrap}
 .f{width:22px;height:22px;border-radius:5px;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
 .f.w{background:var(--win)}.f.d{background:var(--draw)}.f.l{background:var(--loss)}
 
@@ -336,7 +337,7 @@ function rLB(){
  const el=$('#lb');
  if(!loaded.p){el.innerHTML='';return}
  if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok.</p></div>';return}
- el.innerHTML=`<div class="scroll"><table><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num hide-s">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5</th></tr></thead><tbody>`+
+ el.innerHTML=`<div class="scroll"><table><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num hide-s">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5 <span class="dir">en güncel →</span></th></tr></thead><tbody>`+
  order.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ps">${posTxt(s)}</span>${miniBadges(s)}</td>
   <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num hide-s">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
   <td class="hide-s">${s.m?formHTML(s.form,5):'<span class="ps">henüz oynamadı</span>'}</td></tr>`).join('')+'</tbody></table></div>';
@@ -385,7 +386,7 @@ function rDetail(){
   <div class="sh"><div style="flex:1"><h2>${esc(s.name)}</h2><span class="ps">${posTxt(s)}</span>${s.guest?'<span class="tag">Misafir</span>':''} ${flHTML(s)}</div><button class="btn ghost" data-close="1" aria-label="Kapat">Kapat</button></div>
   <div class="grid4"><div><b>${s.m}</b>maç</div><div><b>${s.w}-${s.d}-${s.l}</b>G-B-M</div><div><b>${pct(s)}</b>galibiyet</div></div>
   ${s.badges&&s.badges.length?`<p class="sec">Rozetler</p><div class="mybd">${s.badges.map(b=>`<span>${bIcon(b,26)}${b.n}</span>`).join('')}</div>`:''}
-  ${s.m?`<p class="sec">Son maçlar</p><div style="margin:6px 0 4px">${formHTML(s.form,10)}</div>`:'<p class="hint">Henüz maç oynamadı.</p>'}
+  ${s.m?`<p class="sec">Son maçlar <span class="dir">en güncel →</span></p><div style="margin:6px 0 4px">${formHTML(s.form,10)}</div>`:'<p class="hint">Henüz maç oynamadı.</p>'}
   ${ms.length?`<p class="sec">En iyi anlaştığı takım arkadaşları</p><ul class="mates">${ms.slice(0,3).map(li).join('')}</ul>`+(ms.length>3?`<p class="sec">Birlikte en çok zorlandıkları</p><ul class="mates">${ms.slice(-2).reverse().map(li).join('')}</ul>`:''):s.m?'<p class="hint">Takım arkadaşı istatistiği için aynı kişiyle en az 2 maç gerekiyor.</p>':''}
   <div class="edo"><p class="sec" style="margin-top:18px">Oyuncuyu düzenle</p><form class="edit" id="editForm" style="margin-top:8px"><label>İsim<input id="eName" maxlength="40" value="${esc(s.name)}"></label>
   <p class="ps" style="flex:1 1 100%;margin:2px 0 -4px">Mevki</p><div class="poss" id="ePos" role="group" aria-label="Mevki">${posBoxes(s.pos)}</div>
