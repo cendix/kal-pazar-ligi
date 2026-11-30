@@ -135,7 +135,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .rec div{background:var(--card);border-radius:12px;padding:12px 14px}.rec dt{font-size:13px;color:var(--mut)}.rec dd{margin:2px 0 0;font-weight:600}
 .cal{width:auto;margin-top:8px}.cal th,.cal td{padding:5px 4px;border:0;text-align:center;font-size:12px;color:var(--mut);font-weight:500}
 .cal tbody th{text-align:left;padding-right:12px}.cal tbody th .nm{font-size:14px}
-.cal i{display:block;width:20px;height:20px;border-radius:5px;background:var(--card);border:1px solid var(--line);margin:auto}.cal i.a{background:var(--bib);border-color:var(--bib)}.cal i.b{background:var(--t2);border-color:var(--t2)}
+.cal i{display:block;width:20px;height:20px;border-radius:5px;background:var(--card);border:1px solid var(--line);margin:auto}.cal i.a,.cal i.b{background:var(--turf);border-color:var(--turf)}
 .away{background:var(--card);border-radius:14px;padding:14px 16px;margin:8px 0 24px}
 .away h3{font-size:20px;margin-bottom:8px}
 .away .chips .chip{cursor:pointer}.away .chip small{color:var(--mut);margin-left:6px}
@@ -468,8 +468,8 @@ function rKulis(asc){
  h+=`<section class="kbox"><h3 class="kh">Rekorlar</h3><dl class="rec">${rec.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`;
  const cols=asc.slice(-12),rows=all.slice().sort((x,y)=>x.guest-y.guest||x.name.localeCompare(y.name,'tr'));
  const dd=m=>{const p=String(m.date||'').split('-');return p.length===3?`${+p[2]}.${+p[1]}`:''};
- h+=`<section class="kbox"><h3 class="kh">Katılım takvimi</h3><p class="ps">Son ${cols.length} maç · turuncu: Takım 1, sarı: Takım 2, boş: gelmedi</p><div class="scroll"><table class="cal"><thead><tr><th></th>${cols.map(m=>`<th>${dd(m)}</th>`).join('')}</tr></thead><tbody>`+
-  rows.map(s=>`<tr><th><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?' <small class="ps" style="display:inline">misafir</small>':''}</th>${cols.map(m=>{const r=(m.a||[]).includes(s.id)?'a':(m.b||[]).includes(s.id)?'b':'';return `<td><i class="${r}" title="${r==='a'?'Takım 1':r==='b'?'Takım 2':'Gelmedi'}"></i></td>`}).join('')}</tr>`).join('')+'</tbody></table></div></section>';
+ h+=`<section class="kbox"><h3 class="kh">Katılım takvimi</h3><p class="ps">Son ${cols.length} maç · dolu kutu: o maça geldi</p><div class="scroll"><table class="cal"><thead><tr><th></th>${cols.map(m=>`<th>${dd(m)}</th>`).join('')}</tr></thead><tbody>`+
+  rows.map(s=>`<tr><th><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?' <small class="ps" style="display:inline">misafir</small>':''}</th>${cols.map(m=>{const r=(m.a||[]).includes(s.id)?'a':(m.b||[]).includes(s.id)?'b':'';return `<td><i class="${r}" title="${r?'Geldi':'Gelmedi'}"></i></td>`}).join('')}</tr>`).join('')+'</tbody></table></div></section>';
  el.innerHTML=h;
 }
 
