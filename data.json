@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T12:47:34+00:00",
+ "updated": "2026-11-30T15:39:51.395Z",
  "players": [
   {
    "id": "pmx35pv9lcn0a7",
@@ -240,7 +240,7 @@
  ],
  "matches": [
   {
-   "id": "mmx36mpfadz837",
+   "date": "2026-11-29",
    "a": [
     "pmx35pv9lcn0a7",
     "pmx35s6si69qag",
@@ -261,14 +261,23 @@
     "pmx3846s0oaf4s",
     "pmx3854rmiw5kt"
    ],
-   "date": "2026-11-29",
    "sa": 4,
    "sb": 3,
-   "ts": 1796037962806,
+   "g": {
+    "pmx35pv9lcn0a7": 1,
+    "pmx36jqssavs6u": 1,
+    "pmx380tsht2f8u": 1,
+    "pmx381lo6m53qq": 1,
+    "pmx384jx6sd295": 2,
+    "pmx3846s0oaf4s": 1
+   },
+   "og": {},
    "w": {
     "k": "yagmur",
     "t": 9
-   }
+   },
+   "ts": 1796037962806,
+   "id": "mmx36mpfadz837"
   },
   {
    "id": "mmx38tkpmx3zdx",
