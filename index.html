@@ -38,7 +38,7 @@ label{font-size:14px;color:var(--mut);display:grid;gap:4px}
 .ln{position:absolute;inset:0;pointer-events:none}
 .ln i{position:absolute;border:2px solid rgba(255,255,255,.42)}
 .ln .out{inset:16px;border-radius:3px}
-.ln .half{left:50%;top:16px;bottom:16px;border-width:0 0 0 2px}
+.ln .half{display:none;left:50%;top:16px;bottom:16px;border-width:0 0 0 2px}
 .ln .circ{left:50%;top:50%;width:200px;height:200px;border-radius:50%;transform:translate(-50%,-50%)}
 .ln .bx{top:28%;bottom:28%;width:9%}.ln .l{left:16px;border-left:0}.ln .r{right:16px;border-right:0}
 .pin{position:relative;max-width:1140px;margin:auto;padding:clamp(36px,5vw,60px) max(6vw,36px) clamp(30px,4vw,48px)}
@@ -46,7 +46,7 @@ label{font-size:14px;color:var(--mut);display:grid;gap:4px}
 .top h1{font-size:clamp(36px,6vw,52px)}
 .top p{margin:0;opacity:.85}
 .brand{display:flex;gap:16px;align-items:center}.logo{width:clamp(56px,9vw,78px);height:auto;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
-.ro .w{display:none!important}
+.ro .edo{display:none!important}
 .vbar{max-width:1140px;margin:0 auto;padding:0 max(5vw,16px) 32px;font-size:14px;color:var(--mut)}
 .vbar button{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:44px;font-weight:600}
 .top .next{opacity:1;margin-top:8px;font-size:18px}.next b{background:var(--bib);color:#fff;padding:2px 10px;border-radius:6px;font-weight:600}
@@ -149,8 +149,19 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#13241a;color:#fff;padding:10px 18px;border-radius:10px;z-index:40;font-weight:500;max-width:90vw}
 .toast:empty{display:none}
 @media(max-width:600px){
- .ln .bx{display:none}.ln .circ{width:130px;height:130px}
- .tn{font-size:18px}.who{font-size:13px}
+ .ln .bx,.ln .circ,.ln .half{display:none}.ln .out{inset:10px}
+ .pin{padding:26px 22px 24px}
+ .brand{gap:12px;align-items:center}.logo{width:52px}
+ .top{display:block}.top h1{font-size:34px}
+ .top .next{font-size:15px;margin-top:6px;line-height:1.7}
+ #counts{font-size:14px;margin-top:4px}
+ .board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:4px 16px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.3)}
+ .mid{grid-column:1/-1;order:-1;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin-bottom:8px}
+ .side.a,.side.b{text-align:center;justify-items:center}
+ .big{font-size:68px}
+ .next .cnt{display:block}.next .dot{display:none}
+ td,th{padding:9px 6px}.fl{font-size:13px;padding:2px 8px}.nm{font-size:16px}
+ .tn{font-size:18px}.who{font-size:13px;max-width:none}
  .hide-s{display:none}
  .mi .s{font-size:28px}
 }
@@ -179,7 +190,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 
  <section id="v-oyuncular" hidden>
   <header><div><h2>Oyuncular</h2><p>Karta dokun: istatistikler, son maçlar ve en iyi anlaştığı takım arkadaşları.</p></div></header>
-  <form class="addrow w" id="addForm">
+  <form class="addrow edo" id="addForm">
    <label>İsim<input id="pName" autocomplete="off" maxlength="40" placeholder="Örn. Emre"></label>
    <label style="flex:0 1 170px">Mevki<select id="pPos"></select></label>
    <label class="chk"><input type="checkbox" id="pGuest"> Misafir</label>
@@ -190,8 +201,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
  </section>
 
  <section id="v-maclar" hidden>
-  <header class="w"><div><h2 id="mTitle">Maç gir</h2><p>Oyuncuya bir kez dokun: Takım 1. İki kez: Takım 2. Üçüncüde kadrodan çıkar.</p></div></header>
-  <form class="mform w" id="mForm">
+  <header class="edo"><div><h2 id="mTitle">Maç gir</h2><p>Oyuncuya bir kez dokun: Takım 1. İki kez: Takım 2. Üçüncüde kadrodan çıkar.</p></div></header>
+  <form class="mform edo" id="mForm">
    <label style="max-width:220px">Tarih<input type="date" id="mDate"></label>
    <div><div class="chips" id="pick"></div><p class="hint" id="pickInfo"></p></div>
    <div class="scorebox">
@@ -268,14 +279,14 @@ const formHTML=(f,n)=>'<span class="form">'+f.slice(-n).map(r=>`<span class="f $
 
 function rNext(){const d=new Date();d.setHours(12,0,0,0);const add=(7-d.getDay())%7;d.setDate(d.getDate()+add);
  const t=d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
- $('#next').innerHTML=`Sonraki maç: <b>${esc(t)}</b> · ${add===0?'bugün':add===1?'yarın':add+' gün kaldı'}`}
+ $('#next').innerHTML=`Sonraki maç: <b>${esc(t)}</b><span class="cnt"><span class="dot"> · </span>${add===0?'bugün':add===1?'yarın':add+' gün kaldı'}</span>`}
 function rTop(){
  rNext();
  $('#counts').textContent=players.length?`${players.length} oyuncu · ${matches.length} maç`:'';
  const b=$('#board');
  if(!loaded.p||!loaded.m){b.innerHTML='<div class="empty-b"><p class="cd">Yükleniyor…</p></div>';return}
  const last=matches.slice().sort(byNew)[0];
- if(!last){b.innerHTML=`<div class="empty-b"><p class="cd">Henüz maç yok</p><p style="margin:0">${players.length?'İlk pazarın skorunu gir, tablo kendini kursun.':'Önce oyuncuları ekle, sonra ilk maçı gir.'}</p><a class="btn bib w" style="display:inline-grid;place-items:center;text-decoration:none" href="#${players.length?'maclar':'oyuncular'}">${players.length?'Maç gir':'Oyuncu ekle'}</a></div>`;return}
+ if(!last){b.innerHTML=`<div class="empty-b"><p class="cd">Henüz maç yok</p><p style="margin:0">${players.length?'İlk pazarın skorunu gir, tablo kendini kursun.':'Önce oyuncuları ekle, sonra ilk maçı gir.'}</p><a class="btn bib edo" style="display:inline-grid;place-items:center;text-decoration:none" href="#${players.length?'maclar':'oyuncular'}">${players.length?'Maç gir':'Oyuncu ekle'}</a></div>`;return}
  const names=ids=>(ids||[]).map(nameOf).filter(Boolean).map(esc).join(', ');
  b.innerHTML=`<div class="side a"><span class="tn">Takım 1</span><span class="big">${+last.sa||0}</span><span class="who">${names(last.a)}</span></div>
   <div class="mid"><span>Son maç</span><b>${esc(fmtD(last.date))}</b>${wxTxt(last)?`<span>${esc(wxTxt(last))}</span>`:''}</div>
@@ -286,10 +297,10 @@ function rTop(){
 function rLB(){
  const el=$('#lb');
  if(!loaded.p){el.innerHTML='';return}
- if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Tablo boş. Önce oyuncuları ekle.</p><a class="btn bib w" style="display:inline-grid;place-items:center;text-decoration:none" href="#oyuncular">Oyuncu ekle</a></div>';return}
- el.innerHTML=`<div class="scroll"><table><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5</th></tr></thead><tbody>`+
+ if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Tablo boş. Önce oyuncuları ekle.</p><a class="btn bib edo" style="display:inline-grid;place-items:center;text-decoration:none" href="#oyuncular">Oyuncu ekle</a></div>';return}
+ el.innerHTML=`<div class="scroll"><table><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num hide-s">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5</th></tr></thead><tbody>`+
  order.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}<span class="ps">${POS[s.pos]}</span></td>
-  <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
+  <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num hide-s">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
   <td class="hide-s">${s.m?formHTML(s.form,5):'<span class="ps">henüz oynamadı</span>'}</td></tr>`).join('')+'</tbody></table></div>';
 }
 
@@ -322,7 +333,7 @@ function rMatches(){
  const names=ids=>(ids||[]).map(nameOf).filter(Boolean).map(esc).join(', ')||'<span class="ps">silinmiş oyuncular</span>';
  el.innerHTML=matches.slice().sort(byNew).map(m=>{const sa=+m.sa||0,sb=+m.sb||0;return `<article class="mi ${editId===m.id?'ed':''}">
   <div class="d"><span>${esc(fmtD(m.date))}${wxTxt(m)?' · '+esc(wxTxt(m)):''}</span>
-  <span class="w"><button class="btn ghost" style="min-height:36px" data-editm="${esc(m.id)}">Düzenle</button>
+  <span class="edo"><button class="btn ghost" style="min-height:36px" data-editm="${esc(m.id)}">Düzenle</button>
   <button class="btn ghost red" style="min-height:36px" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></span></div>
   <div class="tl ta ${sa>sb?'win':''}"><b>Takım 1</b>${names(m.a)}</div><div class="s">${sa} – ${sb}</div><div class="tl ${sb>sa?'win':''}"><b>Takım 2</b>${names(m.b)}</div></article>`}).join('');
 }
@@ -337,7 +348,7 @@ function rDetail(){
   <div class="grid4"><div><b>${s.m}</b>maç</div><div><b>${s.w}-${s.d}-${s.l}</b>G-B-M</div><div><b>${pct(s)}</b>galibiyet</div></div>
   ${s.m?`<p class="sec">Son maçlar</p><div style="margin:6px 0 4px">${formHTML(s.form,10)}</div>`:'<p class="hint">Henüz maç oynamadı.</p>'}
   ${ms.length?`<p class="sec">En iyi anlaştığı takım arkadaşları</p><ul class="mates">${ms.slice(0,3).map(li).join('')}</ul>`+(ms.length>3?`<p class="sec">Birlikte en çok zorlandıkları</p><ul class="mates">${ms.slice(-2).reverse().map(li).join('')}</ul>`:''):s.m?'<p class="hint">Takım arkadaşı istatistiği için aynı kişiyle en az 2 maç gerekiyor.</p>':''}
-  <div class="w"><p class="sec" style="margin-top:18px">Oyuncuyu düzenle</p><form class="edit" id="editForm" style="margin-top:8px"><label>İsim<input id="eName" maxlength="40" value="${esc(s.name)}"></label>
+  <div class="edo"><p class="sec" style="margin-top:18px">Oyuncuyu düzenle</p><form class="edit" id="editForm" style="margin-top:8px"><label>İsim<input id="eName" maxlength="40" value="${esc(s.name)}"></label>
   <label style="flex:0 1 150px">Mevki<select id="ePos">${Object.entries(POS).map(([k,v])=>`<option value="${k}" ${k===s.pos?'selected':''}>${v}</option>`).join('')}</select></label>
   <label class="chk"><input type="checkbox" id="eGuest" ${s.guest?'checked':''}> Misafir</label><button class="btn" type="submit">Kaydet</button><button class="btn ghost red" type="button" id="delP">${armed==='p'+s.id?'Emin misin? Sil':'Oyuncuyu sil'}</button></form>
   ${armed==='p'+s.id&&s.m?'<p class="hint">Silinirse oynadığı maçlar istatistiklerden de düşer.</p>':''}</div>
