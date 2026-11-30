@@ -536,7 +536,6 @@ function rBadges(asc){
   return {html:`<li class="${items.length?'':'off'}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${SER_C[d.ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[d.ic]}</g></svg><div><b>${d.n}</b><p class="sd">${d.d}</p>${items.length?`<div class="scs">${items.join('')}</div>`:''}</div></li>`,on:items.length>0}});
  const on=rows.filter(r=>r.on),off=rows.filter(r=>!r.on);
  h+=`<h3 class="kh" style="margin-top:0">🔥 Devam eden seriler</h3>`+(on.length?`<ul class="ser">${on.map(r=>r.html).join('')}</ul>`:'<p class="hint">Şu an devam eden bir seri yok.</p>');
- if(off.length)h+=`<h3 class="kh">💤 Şu an kimsenin olmadığı seriler</h3><ul class="ser">${off.map(r=>r.html).join('')}</ul>`;
  h+=`<h3 class="kh">🏅 Tüm rozetler</h3><div class="bgrid">`+BADGES.map(b=>{const who=all.filter(s=>s.badges.includes(b));return `<div class="bc ${who.length?'':'off'}">${bIcon(b,40)}<div><b>${b.n}</b><p>${b.d}</p>${who.length?`<p class="who2">${nameList(who)}</p>`:'<p class="who2 ps">Henüz kimse almadı</p>'}</div></div>`}).join('')+'</div>';
  el.innerHTML=h;
 }
