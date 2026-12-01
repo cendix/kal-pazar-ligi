@@ -175,6 +175,8 @@ button.nm.sqn{font:inherit;color:inherit;font-weight:inherit;text-decoration:non
 .pc-q{margin:12px 0 4px;font-size:14px;color:var(--mut)}.pc-q span{font-weight:700;color:var(--ink)}
 .pc-a{margin:0;padding:2px 0 2px 14px;border-left:3px solid var(--bib);font-size:17px;font-weight:600;line-height:1.45}
 .pc-a::before{content:"“"}.pc-a::after{content:"”"}
+.pc-pick{margin:4px 0 12px}.pc-pick label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);font-weight:600}.pc-pick select{font:inherit;color:var(--ink);padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:40px}
+@media(min-width:900px){#basin .pc-pick{grid-column:1/-1}}
 .pc-note{font-size:13px;color:var(--mut);text-align:center;margin:6px 0 20px}
 @media(min-width:900px){#basin{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#basin .pc-stage,#basin .pc-note{grid-column:1/-1}}
 
@@ -514,7 +516,7 @@ function rDetail(){
   <div class="sh"><div style="flex:1"><h2>${esc(s.name)}</h2><span class="ps">${posTxt(s)}</span>${s.guest?'<span class="tag">Misafir</span>':''} ${flHTML(s)}</div><button class="btn ghost" data-close="1" aria-label="Kapat">Kapat</button></div>
   <div class="grid4"><div><b>${s.m}</b>maç</div><div><b>${s.w}-${s.d}-${s.l}</b>G-B-M</div><div><b>${pct(s)}</b>galibiyet</div>${s.pos.includes('kal')?`<div><b>${s.ga}</b>yenilen gol</div>`:`<div><b>${s.goals}</b>gol</div>`}</div>
   ${(()=>{const gm=Math.max(0,...Object.values(S).map(x=>x.goals||0)),king=s.goals>0&&s.goals===gm,bl=s.badges||[];return king||bl.length?`<p class="sec">Başarılar</p><div class="mybd">${king?`<span><b class="kcr">👑</b>Gol kralı · ${s.goals} gol</span>`:''}${bl.map(b=>`<span>${bIcon(b,26)}${b.n}</span>`).join('')}</div>`:''})()}
-  ${(()=>{const sl=serList(s);return sl.length?`<p class="sec">Seriler</p><div class="mybd">${sl.map(([ic,n,t])=>`<span><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg>${linkNames(esc(t))}</span>`).join('')}</div>`:''})()}
+  ${(()=>{const sl=serList(s);return sl.length?`<p class="sec">Seriler</p><div class="mybd">${sl.map(([ic,n,t])=>`<span>${serIcon(ic,n,34)}${linkNames(esc(t))}</span>`).join('')}</div>`:''})()}
   ${s.goals?`<p class="sec">Golleri</p><ul class="mates">${matches.slice().sort(byNew).filter(m=>+(m.g||{})[s.id]>0).map(m=>`<li><button class="recm" data-m="${esc(m.id)}">${esc(fmtD(m.date))} · ${+m.sa||0}–${+m.sb||0} ›</button><span>${'⚽'.repeat(Math.min(+m.g[s.id],10))}</span></li>`).join('')}</ul>`:''}
   ${s.m?`<p class="sec">Son maçlar <span class="dir">en güncel →</span></p><div style="margin:6px 0 4px">${formHTML(s.form,10)}</div>`:'<p class="hint">Henüz maç oynamadı.</p>'}
   ${ms.length?`<p class="sec">En iyi anlaştığı takım arkadaşları</p><ul class="mates">${ms.slice(0,3).map(li).join('')}</ul>`+(ms.length>3?`<p class="sec">Birlikte en çok zorlandıkları</p><ul class="mates">${ms.slice(-2).reverse().map(li).join('')}</ul>`:''):s.m?'<p class="hint">Takım arkadaşı istatistiği için aynı kişiyle en az 2 maç gerekiyor.</p>':''}
@@ -566,7 +568,7 @@ const bIcon=(b,z)=>`<svg class="bi" width="${z}" height="${z}" viewBox="0 0 24 2
 const miniBadges=s=>{const l=s.badges.filter(b=>b.id!=='ilk');if(!l.length)return'';const sh=l.slice(-4);return `<span class="bdg">${sh.map(b=>`<span class="bt" tabindex="0" data-tip="${b.n}">${bIcon(b,18)}</span>`).join('')}${l.length>4?`<span class="bt" tabindex="0" data-tip="${l.slice(0,-4).map(b=>b.n).join(', ')}"><small>+${l.length-4}</small></span>`:''}</span>`};
 let REC={};
 const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
-const SER_C={flame:'#e8590c',shield:'#0b5d63',cal:'#6b46c1',bolt:'#b7791f',net:'#2b6cb0',duo:'#c2185b',ball:'#2f855a',ball3:'#276749',lock:'#1a365d',vs:'#9b2c2c'};let PAIR={};
+const SER_C={flame:'#e8590c',shield:'#0b5d63',cal:'#6b46c1',bolt:'#b7791f',net:'#2b6cb0',duo:'#c2185b',ball:'#2f855a',ball3:'#276749',lock:'#1a365d',vs:'#9b2c2c'};let PAIR={},PST={};
 const duoGroups=()=>{const by={};Object.entries(PAIR).forEach(([k,v])=>{if(v>=3)(by[v]=by[v]||[]).push(k.split('|'))});const out=[];
  Object.entries(by).forEach(([v,pr])=>{const par={};const f=x=>par[x]===undefined||par[x]===x?(par[x]=x):(par[x]=f(par[x]));pr.forEach(([a,b])=>{par[f(a)]=f(b)});
   const comp={};pr.flat().forEach(x=>{(comp[f(x)]=comp[f(x)]||new Set()).add(x)});Object.values(comp).forEach(st=>out.push({v:+v,ids:[...st].filter(i=>S[i])}))});return out};
@@ -578,7 +580,9 @@ const serList=s=>{if(!s.ca)return[];const l=[];if(s.cw>=2)l.push(['flame',s.cw,s
  if(s.pos.includes('kal')&&s.ck>=2)l.push(['net',s.ck,s.ck+' maçtır takımı 3\'ten az gol yiyor']);
  {const pv={};pairsOf(s.id).forEach(([j,v])=>(pv[v]=pv[v]||[]).push(nameOf(j)));Object.entries(pv).forEach(([v,ns])=>l.push(['duo',+v,andList(ns)+' ile '+v+' maçtır birlikte kazanıyor']))}
  if(s.ca>=2)l.unshift(['cal',s.ca,s.ca+' maçtır sahada']);return l};
-const miniSeries=s=>{const l=serList(s);if(!l.length)return'';return `<span class="bdg">${l.map(([ic,n,t])=>`<span class="bt sr" tabindex="0" data-tip="${t}"><svg width="18" height="18" viewBox="0 0 24 24" aria-label="${t}"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg></span>`).join('')}</span>`};
+const serIcon=(ic,n,sz,lab)=>{let d='';for(let i=0;i<Math.min(n,10);i++){const a=-Math.PI/2+i*Math.PI/5;d+=`<circle cx="${(16+13.2*Math.cos(a)).toFixed(2)}" cy="${(16+13.2*Math.sin(a)).toFixed(2)}" r="1.9" fill="${SER_C[ic]}"/>`}
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" ${lab?`aria-label="${lab}"`:'aria-hidden="true"'}>${d}<circle cx="16" cy="16" r="9.6" fill="${SER_C[ic]}"/><g transform="translate(9.4 9.4) scale(.55)">${IC[ic]}</g></svg>`};
+const miniSeries=s=>{const l=serList(s);if(!l.length)return'';return `<span class="bdg">${l.map(([ic,n,t])=>`<span class="bt sr" tabindex="0" data-tip="${t}">${serIcon(ic,n,30,t)}</span>`).join('')}</span>`};
 function compute2(){
  const all=Object.values(S);REC={};
  all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1,fi:-1,cf:0,ck:0,sun:0,rht:0,gsc:0,gbs:0,rg:0,rcs:0,cs:0,pbg:0,pw:0,cn:0,g2c:0,csc:0,vsw:{}}));PAIR={};let RB={mg:-1,mm:-1,lo:null,hi:null,lead:null};
@@ -638,6 +642,7 @@ function compute2(){
    fill.push(sa===sb?'Kazanan çıkmadı, hesaplar bir sonraki maça kaldı.':'Kaybeden taraf rövanş için bir hafta bekleyecek.');
    fill.push('Bir sonraki buluşma Pazar günü sahada.');
    for(const f of fill){if(out.length+bl.length>=5)break;out.push(f)}}
+  PST[m.id]={};here.forEach(x=>PST[m.id][x.id]={cw:x.cw,cn:x.cn});
   out.push(...bl);REC[m.id]=out;
  });
  all.forEach(s=>{s.badges=BADGES.filter(b=>b.t(s))});
@@ -680,7 +685,7 @@ function rKulis(asc){
  rec.push(best(m=>-((+m.sa||0)+(+m.sb||0)),'En az gollü maç'));
  {let v=0,ws=[];asc.forEach(m=>Object.entries(m.g||{}).forEach(([i,n])=>{n=+n||0;if(!S[i]||n<1)return;if(n>v){v=n;ws=[]}if(n===v)ws.push([i,m])}));
   if(v>0){const ms=[...new Set(ws.map(x=>x[1]))].slice(-2).reverse();rec.push(['Tek maçta en çok gol',`${ws.map(([i])=>pB(i)).join(', ')} · ${v} gol<br>${ms.map(mlab).join('<br>')}`])}}
- {const v=Math.max(0,...all.map(x=>x.gbs||0));if(v>=2)rec.push(['Art arda maçlarda gol',`${all.filter(x=>x.gbs===v).map(x=>pB(x.id)).join(', ')} · ${v} maç`])}
+ {const v=Math.max(0,...all.map(x=>x.gbs||0));rec.push(['En uzun gol serisi',v>=2?`${all.filter(x=>x.gbs===v).map(x=>pB(x.id)).join(', ')} · ${v} maç üst üste gol`:'<span class="ps">Henüz kimse 2 maç üst üste gol atmadı</span>'])}
  const pr=(k,lab,suf,min)=>{const v=Math.max(0,...all.map(s=>s[k]));if(v<min)return;const ws=all.filter(s=>s[k]===v);rec.push([lab,`${ws.map(s=>pB(s.id)).join(', ')} · ${v} ${suf}`])};
  pr('bw','En uzun galibiyet serisi','maç',2);pr('bu','En uzun yenilmezlik serisi','maç',2);pr('ba','En uzun katılım serisi','maç',2);pr('m','En çok maça çıkan','maç',1);
  const wx=asc.filter(m=>m.w&&m.w.t!==''&&m.w.t!=null&&!isNaN(+m.w.t));
@@ -710,48 +715,60 @@ function rGK(){const el=$('#gk');if(!loaded.m){el.innerHTML='';return}
 const hsh=t=>{let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const pk=(a,k)=>a[hsh(k)%a.length];
 const PRESS=['KAL TV','Pazar Gazetesi','Kalamış FM','Halısaha Postası','Spor Bülteni'];
-const QA={
- scorer:[["{g} gol attınız. Bu performansın sırrı ne?",["Sabah kahvaltıda menemen yedim. Soğanlı. Bu konuyu tartışmaya açmayacağım.","Ben sadece ayağımı uzattım, top kendini bana teslim etti.","Hafta boyunca evde çorap topuyla çalıştım. Eşim şahit.","Gol atmak benim için iş değil, misyon. Bunu böyle yazın lütfen."]],
-  ["Gol krallığı yarışı hakkında ne düşünüyorsunuz?",["Krallık falan beni ilgilendirmiyor. Ama tablonun ekran görüntüsünü aldım, o ayrı.","Ben takım oyuncusuyum. Takım da benim gol atmamı istiyor, ne yapayım.","Sıralamaya bakmıyorum. Günde üç kere bakıyorum."]]],
- win:[["Galibiyeti nasıl değerlendiriyorsunuz?",["Rakibe saygı duyuyoruz ama bugün saha bizimdi. Top da bizimdi.","Planladığımız oyunu oynadık. Plan neydi hatırlamıyorum ama oynadık.","Bu galibiyeti maça gelemeyen arkadaşlara armağan ediyorum. Gelselerdi belki kaybederdik."]],
-  ["Takım ruhu hakkında ne söylersiniz?",["Biz bir aileyiz. Bazen birbirine pas vermeyen bir aile ama aile.","Soyunma odasında kimse kimseyle tartışmadı. Çünkü soyunma odası yok.","Herkes pozisyonunu biliyordu. Bilmeyenlere ben bağırarak hatırlattım."]]],
- lkeep:[["{c} gol yediniz. Zor bir akşam mıydı?",["Gollerin yarısı ofsayttı. Evet halı sahada ofsayt yok, ben de onu söylüyorum.","Ben kurtardıklarıma bakıyorum. Saymadım ama çoktu.","Defansın önümde ne yaptığını ben de anlamaya çalışıyorum. Basın aracılığıyla soruyorum.","Eldivenlerim yeni, henüz alışamadım. Pazar'a kadar alışırım."]],
-  ["Haftaya ne değişecek?",["Kaleyi biraz küçültmeyi teklif edeceğim. Yönetime yazdım.","Aynen devam. Panik yok. Biraz panik var.","Kale arkasına top toplayıcı istiyorum. Yürümekten moralim bozuluyor."]]],
- wkeep:[["Takımınız sadece {c} gol yedi. Kalede güven verdiniz mi?",["Kale benim evim. Misafir sevmem.","Bazı kurtarışları ben de izlemek istiyorum, kayıt var mı?","Defansa teşekkür ederim. Ama asıl teşekkürü kendime ediyorum."]]],
- lose:[["Mağlubiyetin sebebi neydi?",["Zemin ağırdı. Hava ağırdı. Rakip de biraz ağırdı ama bunu söylemeyeyim.","Hakem kararlarını yorumlamayacağım. Hakem yoktu, asıl onu yorumlayacağım.","İlk yarı iyiydik, ikinci yarı da iyiydik. Skor iyi değildi.","Bize yakışmayan bir oyun oynadık. Rakibe yakıştı ama, tebrik ederim."]],
-  ["Taraftarlara mesajınız var mı?",["Taraftarımız yok ama olsaydı onlardan özür dilerdim.","WhatsApp grubunda konuşuruz. Sesli mesaj atmayın lütfen.","Pazar günü daha güçlü döneceğiz. Cumartesi erken yatacağım, söz."]]],
- draw:[["Beraberlik adil bir sonuç mu?",["Bence biz kazandık ama skor tabelası öyle düşünmüyor.","Adil. Kimse mutlu değil, demek ki adil.","İki takım da kazanmayı hak etmedi. Bunu gururla söylüyorum."]]],
- streak:[["{n} maçtır kazanıyorsunuz. Seriyi neye bağlıyorsunuz?",["Aynı çorabı yıkamadan giyiyorum. Bunu yazmayın.","Seri benim değil, takımın. Ama takımlar her hafta değişiyor, yani benim.","Kazanacak takıma düşmeyi iyi biliyorum. Buna da yetenek diyelim."]]],
- dry:[["{n} maçtır galibiyet yok. Ne söyleyeceksiniz?",["Kura bana karşı. Bunu resmi olarak kayda geçirmek istiyorum.","Galibiyet geliyor, yolda. Trafik var biraz.","Ben kazanmayı değil, oyunu seviyorum. Ama kazanmayı da özledim."]]],
- rain:[["Yağmur oyunu nasıl etkiledi?",["Yağmur iki takıma da yağdı. Ama bize biraz daha fazla yağdı bence.","Biz İngiliz futbolu oynuyoruz, yağmur bizim lehimize. Bugün değildi."]]],
- cold:[["Soğuk hava oyunu etkiledi mi?",["Ayaklarımı ikinci dakikada hissetmeyi bıraktım. Kaçan paslar bundan.","Soğuk iyi geldi, kafam serinledi. Pas vermediğim anlar sıcaklıktan."]]]
-};
+const QW=[
+ ["Galibiyeti nasıl değerlendiriyorsunuz?",["Rakibe saygı duyuyoruz ama bugün saha bizimdi. Top da bizimdi.","Planladığımız oyunu oynadık. Plan neydi hatırlamıyorum ama oynadık.","Bu galibiyeti maça gelemeyen arkadaşlara armağan ediyorum. Gelselerdi belki kaybederdik."]],
+ ["Takım ruhu hakkında ne söylersiniz?",["Biz bir aileyiz. Bazen birbirine pas vermeyen bir aile ama aile.","Soyunma odasında kimse kimseyle tartışmadı. Çünkü soyunma odası yok.","Herkes pozisyonunu biliyordu. Bilmeyenlere ben bağırarak hatırlattım."]],
+ ["Maçın kırılma anı neydi?",["Isınma. Rakip ısınmadı, biz ısındık.","Topu aldığım an. Sonra kaybettim ama o an önemliydi.","Rakibin 'bu maç bizim' dediği an. Söylememeleri gerekiyordu."]],
+ ["Rakip hakkında ne söylersiniz?",["İyi takımdı. Sahadaki en iyi ikinci takımdı.","Saygı duyuyoruz. Haftaya yine saygı duyacağız, yine yeneceğiz.","Rakibi küçümsemedik. Sadece biraz yendik."]]];
+const QL=[
+ ["Mağlubiyetin sebebi neydi?",["Zemin ağırdı. Hava ağırdı. Rakip de biraz ağırdı ama bunu söylemeyeyim.","Hakem kararlarını yorumlamayacağım. Hakem yoktu, asıl onu yorumlayacağım.","İlk yarı iyiydik, ikinci yarı da iyiydik. Skor iyi değildi.","Bize yakışmayan bir oyun oynadık. Rakibe yakıştı ama, tebrik ederim."]],
+ ["Taraftarlara mesajınız var mı?",["Taraftarımız yok ama olsaydı onlardan özür dilerdim.","WhatsApp grubunda konuşuruz. Sesli mesaj atmayın lütfen.","Pazar günü daha güçlü döneceğiz. Cumartesi erken yatacağım, söz."]],
+ ["Takımlar adil kuruldu mu?",["Takımları kim kurduysa ona sorun. Ben kurmadım. Kurmuş olabilirim.","Kâğıt üstünde daha iyiydik. Sorun şu ki sahada kâğıt yok.","Adildi. Sadece bizim taraf biraz daha yorgundu, hafta içi çalışıyoruz."]],
+ ["Hangi anı geri almak isterdiniz?",["Isınmayı atladığım anı. Bir de ikinci yarının tamamını.","Boş kaleye vurduğum o şutu. Kale boştu, ben de boştum.","Maç öncesi 'bugün kesin kazanırız' dediğim anı."]]];
+const QD=[["Beraberlik adil bir sonuç mu?",["Bence biz kazandık ama skor tabelası öyle düşünmüyor.","Adil. Kimse mutlu değil, demek ki adil.","İki takım da kazanmayı hak etmedi. Bunu gururla söylüyorum."]],
+ ["Son dakikalarda neden risk almadınız?",["Aldık. Sonra geri verdik.","Beraberliği koruduk. Kimse bize koru demedi ama korduk."]]];
+const QS={scorer:["{g} gol attınız. Bu performansın sırrı ne?",["Sabah kahvaltıda menemen yedim. Soğanlı. Bu konuyu tartışmaya açmayacağım.","Ben sadece ayağımı uzattım, top kendini bana teslim etti.","Hafta boyunca evde çorap topuyla çalıştım. Eşim şahit.","Gol atmak benim için iş değil, misyon. Bunu böyle yazın lütfen."]],
+ scorer1:["Golünüzü anlatır mısınız?",["Önce düşündüm, sonra vurdum. Ya da tersi. Önemli olan girdi.","Kaleciye baktım, kaleci bana baktı. Sonra ikimiz de topa baktık, top içerideydi.","O golü yıllardır kafamda atıyordum. Bu sefer ayağımla attım."]],
+ lkeep:["{c} gol yediniz. Zor bir akşam mıydı?",["Gollerin yarısı ofsayttı. Evet halı sahada ofsayt yok, ben de onu söylüyorum.","Ben kurtardıklarıma bakıyorum. Saymadım ama çoktu.","Defansın önümde ne yaptığını ben de anlamaya çalışıyorum. Basın aracılığıyla soruyorum.","Eldivenlerim yeni, henüz alışamadım. Pazar'a kadar alışırım."]],
+ wkeep:["Takımınız sadece {c} gol yedi. Kalede güven verdiniz mi?",["Kale benim evim. Misafir sevmem.","Bazı kurtarışları ben de izlemek istiyorum, kayıt var mı?","Defansa teşekkür ederim. Ama asıl teşekkürü kendime ediyorum."]],
+ streak:["{n} maçtır kazanıyorsunuz. Seriyi neye bağlıyorsunuz?",["Aynı çorabı yıkamadan giyiyorum. Bunu yazmayın.","Seri benim değil, takımın. Ama takımlar her hafta değişiyor, yani benim.","Kazanacak takıma düşmeyi iyi biliyorum. Buna da yetenek diyelim."]],
+ dry:["{n} maçtır galibiyet yok. Ne söyleyeceksiniz?",["Kura bana karşı. Bunu resmi olarak kayda geçirmek istiyorum.","Galibiyet geliyor, yolda. Trafik var biraz.","Ben kazanmayı değil, oyunu seviyorum. Ama kazanmayı da özledim."]],
+ rain:["Yağmur oyunu nasıl etkiledi?",["Yağmur iki takıma da yağdı. Ama bize biraz daha fazla yağdı bence.","Islak zemin teknik oyuncuları zorlar. Ben de teknik oyuncuyum, siz anlayın.","Yağmurda oynamayı severim. Kimse terimi görmüyor."]],
+ cold:["Soğuk hava oyunu etkiledi mi?",["Ayaklarımı ikinci dakikada hissetmeyi bıraktım. Kaçan paslar bundan.","Soğuk iyi geldi, kafam serinledi. Pas vermediğim anlar sıcaklıktan.","Montla oynamak isterdim, kurallar izin vermiyor. Kural da yok aslında."]]};
+let basinId=null;
 function pressFor(m){
- const A=(m.a||[]).filter(i=>S[i]),B=(m.b||[]).filter(i=>S[i]),sa=+m.sa||0,sb=+m.sb||0,w=m.w||{};
+ const A=(m.a||[]).filter(i=>S[i]),B=(m.b||[]).filter(i=>S[i]),sa=+m.sa||0,sb=+m.sb||0,w=m.w||{},st=PST[m.id]||{};
  if(!A.length||!B.length)return [];
- const draw=sa===sb,W=sa>=sb?A:B,L=sa>=sb?B:A,cW=sa>=sb?sb:sa,cL=sa>=sb?sa:sb,g=i=>+(m.g||{})[i]||0,kal=i=>S[i].pos.includes('kal');
- const used=new Set(),out=[];const take=(i,role,vars,tag)=>{if(i==null||used.has(i))return;used.add(i);out.push({i,role,vars,tag})};
- const top=T=>T.slice().sort((x,y)=>g(y)-g(x)||hsh(m.id+x)-hsh(m.id+y))[0];
- if(draw){const t=top(A.concat(B));take(t,g(t)?'scorer':'draw',{g:g(t)},'Berabere')}
- else{const t=top(W);if(g(t))take(t,'scorer',{g:g(t)},'Galip');else{const k=W.find(kal);take(k||t,k?'wkeep':'win',{c:cW},'Galip')}}
- {const k=L.find(kal);if(k)take(k,'lkeep',{c:cL},draw?'Berabere':'Mağlup');else take(pk(L.filter(i=>!used.has(i)),m.id+'l'),draw?'draw':'lose',{},draw?'Berabere':'Mağlup')}
- const all=A.concat(B).filter(i=>!used.has(i));
- const st=all.filter(i=>S[i].cw>=2).sort((x,y)=>S[y].cw-S[x].cw)[0],dr=all.filter(i=>S[i].cn>=2).sort((x,y)=>S[y].cn-S[x].cn)[0];
- const tg=i=>draw?'Berabere':W.includes(i)?'Galip':'Mağlup';
- if(st!=null)take(st,'streak',{n:S[st].cw},tg(st));else if(dr!=null)take(dr,'dry',{n:S[dr].cn},tg(dr));
- else{const r=pk(all,m.id+'x');if(r!=null)take(r,draw?'draw':W.includes(r)?'win':'lose',{},tg(r))}
- const extra=w.k==='yagmur'?'rain':(w.t!==''&&w.t!=null&&!isNaN(+w.t)&&+w.t<=8)?'cold':null;
- return out.map((o,ix)=>{const qs=QA[o.role],side=o.tag==='Galip'?QA.win[1]:QA.lose[1];
-  let list=[qs[0],qs[1]||side];if(extra&&ix===1)list[1]=QA[extra][0];if(list[1]===list[0])list[1]=side;
-  return {...o,qa:list.map(([q,as],k)=>[q.replace(/\{(\w)\}/g,(_,v)=>o.vars[v]),pk(as,m.id+o.i+k),pk(PRESS,m.id+o.i+k+'p')])}});
+ const draw=sa===sb,W=sa>=sb?A:B,L=sa>=sb?B:A,g=i=>+(m.g||{})[i]||0,kal=i=>S[i].pos.includes('kal'),conc=i=>A.includes(i)?sb:sa,ng=i=>!S[i].guest;
+ const shuf=(T,k)=>T.filter(ng).sort((x,y)=>hsh(m.id+k+x)-hsh(m.id+k+y));
+ const pickW=shuf(W,'w');{const t=pickW.slice().sort((x,y)=>g(y)-g(x))[0];if(t&&g(t)){pickW.splice(pickW.indexOf(t),1);pickW.unshift(t)}}
+ const pickL=shuf(L,'l');{const k=pickL.find(kal);if(k){pickL.splice(pickL.indexOf(k),1);pickL.unshift(k)}}
+ const ppl=[...pickW.slice(0,2),...pickL.slice(0,2)];
+ const usedQ=new Set(),usedA=new Set();let wxUsed=false;
+ const wx=w.k==='yagmur'?'rain':(w.t!==''&&w.t!=null&&!isNaN(+w.t)&&+w.t<=8)?'cold':null;
+ const ans=(as,k)=>{const o=as.slice().sort((x,y)=>hsh(k+x)-hsh(k+y));const a=o.find(x=>!usedA.has(x))||o[0];usedA.add(a);return a};
+ const qa=(item,vars,k)=>{usedQ.add(item[0]);return [item[0].replace(/\{(\w)\}/g,(_,v)=>vars[v]),ans(item[1],m.id+k),pk(PRESS,m.id+k+'p')]};
+ const gen=(i,k)=>{const pool=draw?QD.concat(W.includes(i)?QW:QL):W.includes(i)?QW:QL;const o=pool.slice().sort((x,y)=>hsh(m.id+k+x[0])-hsh(m.id+k+y[0]));return o.find(x=>!usedQ.has(x[0]))||o[0]};
+ return ppl.map((i,ix)=>{const tag=draw?'Berabere':W.includes(i)?'Galip':'Mağlup',out=[],x=st[i]||{};
+  if(g(i))out.push(qa(usedQ.has(QS.scorer[0])?QS.scorer1:QS.scorer,{g:g(i)},i+'1'));
+  else if(kal(i))out.push(qa(tag==='Galip'?QS.wkeep:QS.lkeep,{c:conc(i)},i+'1'));
+  else out.push(qa(gen(i,i+'1'),{},i+'1'));
+  if(x.cw>=2&&!usedQ.has(QS.streak[0]))out.push(qa(QS.streak,{n:x.cw},i+'2'));
+  else if(x.cn>=2&&!usedQ.has(QS.dry[0]))out.push(qa(QS.dry,{n:x.cn},i+'2'));
+  else if(wx&&!wxUsed&&tag!=='Galip'){wxUsed=true;out.push(qa(QS[wx],{},i+'2'))}
+  else out.push(qa(gen(i,i+'2'),{},i+'2'));
+  return {i,tag,qa:out}});
 }
 function rBasin(asc){const el=$('#basin');if(!el)return;if(!loaded.m){el.innerHTML='';return}
- const m=asc[asc.length-1];if(!m){el.innerHTML='<div class="empty"><p style="margin:0">İlk maç oynanınca basın toplantısı burada olacak.</p></div>';return}
+ if(!asc.length){el.innerHTML='<div class="empty"><p style="margin:0">İlk maç oynanınca basın toplantısı burada olacak.</p></div>';return}
+ const list=asc.slice().reverse(),m=list.find(x=>x.id===basinId)||list[0];
  const sa=+m.sa||0,sb=+m.sb||0,P=pressFor(m),wall=Array.from({length:24},(_,i)=>`<span>${i%2?'KAL PAZAR LİGİ':'🦉'}</span>`).join('');
- el.innerHTML=`<div class="pc-stage"><div class="pc-wall" aria-hidden="true">${wall}</div><div class="pc-head"><span class="pc-live">● CANLI</span><h3>Maç sonrası basın toplantısı</h3><p>${esc(fmtD(m.date))} · ${Math.max(sa,sb)}–${Math.min(sa,sb)}${wxTxt(m)?' · '+esc(wxTxt(m)):''}</p></div></div>`+
- P.map(o=>{const s=S[o.i];return `<article class="pc-card"><div class="pc-who"><span class="pc-av">${esc(ini(s.name))}</span><div><button class="nm sqn pc-nm" data-p="${esc(s.id)}">${esc(s.name)}</button><span class="pc-meta">${posTxt(s)} · <b class="pc-tag ${o.tag==='Galip'?'w':o.tag==='Mağlup'?'l':'d'}">${o.tag}</b></span></div><span class="pc-mic" aria-hidden="true">🎙️</span></div>
-  ${o.qa.map(([q,a,src])=>`<p class="pc-q"><span>${esc(src)}:</span> ${esc(q)}</p><blockquote class="pc-a">${esc(a)}</blockquote>`).join('')}</article>`}).join('')+
+ el.innerHTML=`<div class="pc-pick"><label>Toplantı <select id="basinSel">${list.map((x,k)=>`<option value="${esc(x.id)}" ${x===m?'selected':''}>${esc(fmtD(x.date))} · ${Math.max(+x.sa||0,+x.sb||0)}–${Math.min(+x.sa||0,+x.sb||0)}${k===0?' (son maç)':''}</option>`).join('')}</select></label></div>`+
+ `<div class="pc-stage"><div class="pc-wall" aria-hidden="true">${wall}</div><div class="pc-head"><span class="pc-live">${m===list[0]?'● CANLI':'ARŞİV'}</span><h3>Maç sonrası basın toplantısı</h3><p>${esc(fmtD(m.date))} · ${Math.max(sa,sb)}–${Math.min(sa,sb)}${wxTxt(m)?' · '+esc(wxTxt(m)):''}</p></div></div>`+
+ (P.length?P.map(o=>{const s=S[o.i];return `<article class="pc-card"><div class="pc-who"><span class="pc-av">${esc(ini(s.name))}</span><div><button class="nm sqn pc-nm" data-p="${esc(s.id)}">${esc(s.name)}</button><span class="pc-meta">${posTxt(s)} · <b class="pc-tag ${o.tag==='Galip'?'w':o.tag==='Mağlup'?'l':'d'}">${o.tag}</b></span></div><span class="pc-mic" aria-hidden="true">🎙️</span></div>
+  ${o.qa.map(([q,a,src])=>`<p class="pc-q"><span>${esc(src)}:</span> ${esc(q)}</p><blockquote class="pc-a">${esc(a)}</blockquote>`).join('')}</article>`}).join(''):'<p class="hint">Bu maç için konuşacak oyuncu bulunamadı.</p>')+
  `<p class="pc-note">Bu röportajlar tamamen hayal ürünüdür. Benzerlikler tesadüf değil ama kötü niyet de yok. 😄</p>`;
+ $('#basinSel').onchange=e=>{basinId=e.target.value;rBasin(asc)};
 }
 
 function refresh(){compute();const asc=compute2();rTop();rLB();rGK();rSub();rAway();rPick();rMatches();rBadges(asc);rKulis(asc);rBasin(asc);if(openId)rDetail()}
