@@ -120,7 +120,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .bdg{display:inline-flex;gap:3px;align-items:center}
 .nmrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.nmrow .tag{margin:0}
 .lbt td.pn{white-space:normal;min-width:120px}
-.bt{position:relative;display:inline-flex;cursor:help;border-radius:50%}
+.bt{position:relative;display:inline-flex;cursor:default;border-radius:50%}
 .bt:hover::after,.bt:focus::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:-4px;background:#13241a;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:6;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.2)}
 .bt .bi title{display:none}
 .bt.sr{align-items:center;gap:2px;border-radius:9px;padding-right:2px}.bt.sr small{font-size:12px;font-weight:700;color:var(--ink)}.bdg small{font-size:12px;color:var(--mut);margin-left:2px}
@@ -411,7 +411,7 @@ function rLB(){
  if(!loaded.p){el.innerHTML='';return}
  if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok.</p></div>';return}
  el.innerHTML=`<div><table class="lbt"><thead><tr><th>Oyuncu</th><th>${sth('f','Form')}</th><th class="num">${sth('m','Maç')}</th><th class="num hide-s">G-B-M</th><th class="num">${sth('w','Galibiyet')}</th><th class="hide-s">Son 5 <span class="dir">en güncel →</span></th></tr></thead><tbody>`+
- lbOrder().map(s=>`<tr><td class="pn"><span class="nmrow"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.goals>0&&s.goals===gmax?'<span class="crown" title="Gol kralı">👑</span>':''}${s.guest?'<span class="tag">Misafir</span>':''}${miniSeries(s)}</span><span class="ps">${posTxt(s)}</span></td>
+ lbOrder().map(s=>`<tr><td class="pn"><span class="nmrow"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.goals>0&&s.goals===gmax?'<span class="bt crown" tabindex="0" data-tip="Gol kralı">👑</span>':''}${s.guest?'<span class="tag">Misafir</span>':''}${miniSeries(s)}</span><span class="ps">${posTxt(s)}</span></td>
   <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num hide-s">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
   <td class="hide-s">${s.m?formHTML(s.form,5):'<span class="ps">henüz oynamadı</span>'}</td></tr>`).join('')+'</tbody></table></div>';
 }
