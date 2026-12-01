@@ -199,7 +199,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .mi .s{font-family:"Barlow Condensed";font-weight:700;font-size:34px;line-height:1;white-space:nowrap;margin-top:-4px}
 .mi>.tl{padding:0 16px}
 .mi>.rcp{margin:12px 14px 0}
-.sth{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;min-height:32px}.sth.on{color:var(--bib);text-decoration:none}
+.sth{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;min-height:32px}.sth.on{text-decoration:none}.crown{font-size:15px;margin-left:4px;cursor:default}
 .sb{grid-column:1/-1;background:#2e5a40;color:#e8f1ea;padding:12px 14px 16px;margin-bottom:6px;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px);background-size:100% 4px}
 .sbtop{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;color:#cfe0d4;text-align:center}.sbtop b{color:#e8f1ea;font-size:14px;font-weight:600}
 .sbed{display:flex;justify-content:center;gap:6px;margin-top:12px}.sbed .sbb{margin:0}
@@ -402,15 +402,16 @@ function rTop(){
 }
 
 let lbS='m';
-const sth=(k,l)=>`<button class="sth ${lbS===k?'on':''}" data-sort="${k}" aria-pressed="${lbS===k}">${l}<span aria-hidden="true">${lbS===k?' ▼':''}</span></button>`;
+let gkS='g';
+const sth=(k,l,g='lb')=>{const on=(g==='lb'?lbS:gkS)===k;return `<button class="sth ${on?'on':''}" data-sort="${g}:${k}" aria-pressed="${on}">${l}<span aria-hidden="true">${on?' ▼':''}</span></button>`};
 const wr=s=>s.m?s.w/s.m:-1;
 const lbOrder=()=>lbS==='m'?order:order.slice().sort(lbS==='w'?(x,y)=>wr(y)-wr(x)||y.m-x.m||y.fr-x.fr:(x,y)=>(y.m?y.fr:-99)-(x.m?x.fr:-99)||wr(y)-wr(x)||y.m-x.m);
 function rLB(){
- const el=$('#lb');
+ const el=$('#lb');const gmax=Math.max(0,...Object.values(S).map(x=>x.goals||0));
  if(!loaded.p){el.innerHTML='';return}
  if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok.</p></div>';return}
  el.innerHTML=`<div><table class="lbt"><thead><tr><th>Oyuncu</th><th>${sth('f','Form')}</th><th class="num">${sth('m','Maç')}</th><th class="num hide-s">G-B-M</th><th class="num">${sth('w','Galibiyet')}</th><th class="hide-s">Son 5 <span class="dir">en güncel →</span></th></tr></thead><tbody>`+
- lbOrder().map(s=>`<tr><td class="pn"><span class="nmrow"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}${miniSeries(s)}</span><span class="ps">${posTxt(s)}</span></td>
+ lbOrder().map(s=>`<tr><td class="pn"><span class="nmrow"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.goals>0&&s.goals===gmax?'<span class="crown" title="Gol kralı">👑</span>':''}${s.guest?'<span class="tag">Misafir</span>':''}${miniSeries(s)}</span><span class="ps">${posTxt(s)}</span></td>
   <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num hide-s">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
   <td class="hide-s">${s.m?formHTML(s.form,5):'<span class="ps">henüz oynamadı</span>'}</td></tr>`).join('')+'</tbody></table></div>';
 }
@@ -588,15 +589,17 @@ function compute2(){
    {let bp=null;A.forEach(i=>B.forEach(j=>{const q=S[i].vs[j];if(q&&q.n>=3&&(!bp||q.n>bp.n))bp={i,j,n:q.n,w:q.w,l:q.n-q.w-q.d}}));
     if(bp){const [x,y,wx,wy]=bp.w>=bp.l?[bp.i,bp.j,bp.w,bp.l]:[bp.j,bp.i,bp.l,bp.w];out.push(`${nameOf(bp.i)} ile ${nameOf(bp.j)} ${bp.n}. kez karşı karşıya geldi; ${wx===wy?`aralarında durum ${wx}–${wy} eşit`:`${nameOf(x)} ${wx}–${wy} önde`}.`)}}if(ld.length===1)RB.lead=lid;else if(!ld.length)RB.lead=null}
   {const fill=[],has=t=>out.some(x=>x.includes(t));
-   fill.push(mi===0?`Sahada ${A.length+B.length} oyuncu vardı.`:`Bu, ligin ${mi+1}. maçıydı; sahada ${A.length+B.length} oyuncu vardı.`);
-   const kA=A.filter(i=>S[i].pos.includes('kal')),kB=B.filter(i=>S[i].pos.includes('kal'));
-   if(kA.length&&kB.length)fill.push(`Kalelerde ${andList(kA.map(nameOf))} ile ${andList(kB.map(nameOf))} karşı karşıyaydı; ${sb===sa?`iki kale de ${sa} gol gördü`:`${andList((sa>sb?kA:kB).map(nameOf))} ${Math.min(sa,sb)}, ${andList((sa>sb?kB:kA).map(nameOf))} ${Math.max(sa,sb)} gol yedi`}.`);
-   else if(kA.length||kB.length){const k=kA.length?kA:kB;fill.push(`Kalede ${andList(k.map(nameOf))} vardı ve ${kA.length?sb:sa} gol yedi.`)}
    if(sa!==sb){const W=sa>sb?A:B,sc=W.filter(i=>+(m.g||{})[i]>0);if(sc.length>=2)fill.push(`Kazanan takımın golleri ${sc.length} farklı oyuncudan geldi.`)}
-   const w2=here.filter(x=>x.cw===2).map(x=>x.name);if(w2.length)fill.push(`${andList(w2)} 2 maçtır kazanıyor.`);
+   const w2=here.filter(x=>x.cw===2&&!out.some(o=>o.includes(x.name)&&o.includes('maçtır'))).map(x=>x.name);if(w2.length)fill.push(`${andList(w2)} 2 maçtır kazanıyor.`);
    const nw={};here.forEach(x=>{if(x.cn>=3)(nw[x.cn]=nw[x.cn]||[]).push(x.name)});Object.keys(nw).forEach(k=>fill.push(`${andList(nw[k])} ${k} maçtır galibiyet arıyor.`));
    const mx=Math.max(0,...all.map(x=>x.rg));if(mx>0&&!has('gol krallığında zirveye'))fill.push(`Gol krallığında ${andList(all.filter(x=>x.rg===mx).map(x=>x.name))} ${mx} golle zirvede.`);
    const tg=sa+sb,avg=asc.slice(0,mi+1).reduce((a,x)=>a+(+x.sa||0)+(+x.sb||0),0)/(mi+1);if(mi>0)fill.push(`Maçta ${tg} gol atıldı; ligin maç başına ortalaması ${avg.toFixed(1).replace('.',',')} gol.`);
+   {const k=Math.max(sa,sb)+'–'+Math.min(sa,sb),n=asc.slice(0,mi+1).filter(x=>Math.max(+x.sa||0,+x.sb||0)+'–'+Math.min(+x.sa||0,+x.sb||0)===k).length;if(n>=2)fill.push(`${k} skoru ligde ${n}. kez görüldü.`)}
+   if(sa!==sb){const W=sa>sb?A:B;
+    const tog={};asc.slice(0,mi+1).forEach(x=>[x.a||[],x.b||[]].forEach(T=>{if(!T.includes(W[0])&&!W.some(i=>T.includes(i)))return;for(let p=0;p<W.length;p++)for(let q=p+1;q<W.length;q++)if(T.includes(W[p])&&T.includes(W[q])){const kk=W[p]+'|'+W[q];tog[kk]=(tog[kk]||0)+1}}));
+    const best=Object.entries(tog).sort((x,y)=>y[1]-x[1])[0];if(best&&best[1]>=2){const [i,j]=best[0].split('|');fill.push(`Kazanan takımda ${nameOf(i)} ile ${nameOf(j)} ${best[1]}. kez aynı formayı giydi.`)}}
+   {const mk=String(m.date||'').slice(0,7),ms=asc.slice(0,mi+1).filter(x=>String(x.date||'').slice(0,7)===mk);if(ms.length>=2){const ag=ms.reduce((a,x)=>a+(+x.sa||0)+(+x.sb||0),0)/ms.length;fill.push(`Bu, ${new Date(mk+'-15T12:00:00').toLocaleDateString('tr-TR',{month:'long'})} ayının ${ms.length}. maçıydı; ayın maç başına gol ortalaması ${ag.toFixed(1).replace('.',',')}.`)}}
+   fill.push(sa===sb?'Kazanan çıkmadı, hesaplar bir sonraki maça kaldı.':'Kaybeden taraf rövanş için bir hafta bekleyecek.');
    fill.push('Bir sonraki buluşma Pazar günü sahada.');
    for(const f of fill){if(out.length+bl.length>=5)break;out.push(f)}}
   out.push(...bl);REC[m.id]=out;
@@ -665,9 +668,10 @@ function rSub(){document.querySelectorAll('.seg button').forEach(b=>b.classList.
 function rGK(){const el=$('#gk');if(!loaded.m){el.innerHTML='';return}
  const l=Object.values(S).filter(s=>s.goals>0).sort((x,y)=>y.goals-x.goals||y.goals/(y.m||1)-x.goals/(x.m||1)||x.name.localeCompare(y.name,'tr'));
  if(!l.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz gol girilmedi. Maç girerken golleri işaretleyince krallık burada oluşacak.</p></div>';return}
- const anyOg=Object.values(S).some(s=>s.og>0);let rk=0,prev=null;
- el.innerHTML=`<table class="lbt gkk"><thead><tr><th class="num">#</th><th>Oyuncu</th><th class="num">Gol</th><th class="num">Maç</th><th class="num">Maç başına</th>${anyOg?'<th class="num hide-s">KK</th>':''}</tr></thead><tbody>`+
-  l.map((s,i)=>{if(s.goals!==prev){rk=i+1;prev=s.goals}return `<tr class="${rk===1?'king':''}"><td class="num rk">${rk===1?'👑':rk}</td><td class="pn"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.ht?`<span class="ps">${s.ht} hat-trick</span>`:''}</td><td class="num"><b class="gb">${s.goals}</b></td><td class="num">${s.m}</td><td class="num">${(s.goals/(s.m||1)).toFixed(2).replace('.',',')}</td>${anyOg?`<td class="num hide-s">${s.og||''}</td>`:''}</tr>`}).join('')+'</tbody></table>';
+ const anyOg=Object.values(S).some(s=>s.og>0);let rk=0,prev=null;const RK={};l.forEach((s,i)=>{if(s.goals!==prev){rk=i+1;prev=s.goals}RK[s.id]=rk});
+ const gr=s=>s.goals/(s.m||1);if(gkS==='m')l.sort((x,y)=>y.m-x.m||y.goals-x.goals||x.name.localeCompare(y.name,'tr'));else if(gkS==='r')l.sort((x,y)=>gr(y)-gr(x)||y.goals-x.goals||x.name.localeCompare(y.name,'tr'));
+ el.innerHTML=`<table class="lbt gkk"><thead><tr><th class="num">#</th><th>Oyuncu</th><th class="num">${sth('g','Gol','gk')}</th><th class="num">${sth('m','Maç','gk')}</th><th class="num">${sth('r','Maç başına','gk')}</th>${anyOg?'<th class="num hide-s">KK</th>':''}</tr></thead><tbody>`+
+  l.map(s=>{const rk=RK[s.id];return `<tr class="${rk===1?'king':''}"><td class="num rk">${rk===1?'👑':rk}</td><td class="pn"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.ht?`<span class="ps">${s.ht} hat-trick</span>`:''}</td><td class="num"><b class="gb">${s.goals}</b></td><td class="num">${s.m}</td><td class="num">${(s.goals/(s.m||1)).toFixed(2).replace('.',',')}</td>${anyOg?`<td class="num hide-s">${s.og||''}</td>`:''}</tr>`}).join('')+'</tbody></table>';
 }
 function refresh(){compute();const asc=compute2();rTop();rLB();rGK();rSub();rAway();rPick();rMatches();rBadges(asc);rKulis(asc);if(openId)rDetail()}
 
@@ -743,7 +747,7 @@ document.addEventListener('click',async e=>{
  if(t.dataset.pick){const k=t.dataset.pick;sel[k]=!sel[k]?'a':sel[k]==='a'?'b':undefined;if(!sel[k])delete sel[k];rPick();return}
  if(t.dataset.m){const m=matches.find(x=>x.id===t.dataset.m);if(!m)return;openId=null;$('#ov').innerHTML=`<div class="ov" data-close="1"><div class="sheet msheet" role="dialog" aria-modal="true" aria-label="Maç"><div class="sh"><div style="flex:1"><h2>Maç</h2></div><button class="btn ghost" data-close="1">Kapat</button></div>${cardHTML(m)}</div></div>`;return}
  if(t.dataset.gs||t.dataset.os){const o=t.dataset.gs?gSel:ogSel,k=t.dataset.gs||t.dataset.os;o[k]=Math.max(0,Math.min(20,(+o[k]||0)+(+t.dataset.d)));if(!o[k])delete o[k];rGoalsEd();return}
- if(t.dataset.sort){lbS=t.dataset.sort;rLB();return}
+ if(t.dataset.sort){const [g,k]=t.dataset.sort.split(':');if(g==='gk'){gkS=k;rGK()}else{lbS=k;rLB()}return}
  if(t.dataset.sub){sub=t.dataset.sub;rSub();return}
  if(t.dataset.copy){const m=matches.find(x=>x.id===t.dataset.copy);if(!m||!REC[m.id])return;
   const txt=`KAL Pazar Ligi · ${fmtD(m.date)}\nSkor: ${+m.sa||0}–${+m.sb||0}\n\n${REC[m.id].join(' ')}\n\n${location.origin+location.pathname}`;
