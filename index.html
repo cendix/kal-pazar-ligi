@@ -686,6 +686,7 @@ function rKulis(asc){
  {let v=0,ws=[];asc.forEach(m=>Object.entries(m.g||{}).forEach(([i,n])=>{n=+n||0;if(!S[i]||n<1)return;if(n>v){v=n;ws=[]}if(n===v)ws.push([i,m])}));
   if(v>0){const ms=[...new Set(ws.map(x=>x[1]))].slice(-2).reverse();rec.push(['Tek maçta en çok gol',`${ws.map(([i])=>pB(i)).join(', ')} · ${v} gol<br>${ms.map(mlab).join('<br>')}`])}}
  {const v=Math.max(0,...all.map(x=>x.gbs||0));rec.push(['En uzun gol serisi',v>=2?`${all.filter(x=>x.gbs===v).map(x=>pB(x.id)).join(', ')} · ${v} maç üst üste gol`:'<span class="ps">Henüz kimse 2 maç üst üste gol atmadı</span>'])}
+ {const D=all.filter(x=>x.pos.includes('def')),v=Math.max(0,...D.map(x=>x.goals||0));rec.push(['En golcü defans',v>0?`${D.filter(x=>x.goals===v).map(x=>pB(x.id)).join(', ')} · ${v} gol`:'<span class="ps">Henüz gol atan defans yok</span>'])}
  const pr=(k,lab,suf,min)=>{const v=Math.max(0,...all.map(s=>s[k]));if(v<min)return;const ws=all.filter(s=>s[k]===v);rec.push([lab,`${ws.map(s=>pB(s.id)).join(', ')} · ${v} ${suf}`])};
  pr('bw','En uzun galibiyet serisi','maç',2);pr('bu','En uzun yenilmezlik serisi','maç',2);pr('ba','En uzun katılım serisi','maç',2);pr('m','En çok maça çıkan','maç',1);
  const wx=asc.filter(m=>m.w&&m.w.t!==''&&m.w.t!=null&&!isNaN(+m.w.t));
