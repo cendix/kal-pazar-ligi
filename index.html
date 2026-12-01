@@ -122,7 +122,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .lbt td.pn{white-space:normal;min-width:120px}.lbt .fc{text-align:center}.lbt th:nth-child(2){text-align:center}.sig{border-radius:4px}
 @media(max-width:700px){.lbwrap{margin:0 -4px}.lbwrap .lbt th:first-child,.lbwrap .lbt td:first-child{position:sticky;left:0;background:var(--bg);z-index:2;box-shadow:6px 0 6px -6px rgba(0,0,0,.18)}.lbwrap .lbt td.pn{min-width:150px;max-width:170px}.lbwrap .lbt td:not(.pn),.lbwrap .lbt th:not(:first-child){padding-left:7px;padding-right:7px;white-space:nowrap}.lbwrap .lbt{width:max-content;min-width:100%}.lbt .srow,.lbt .srow .bdg{display:contents}.lbt .nmrow{gap:4px 5px}}
 .bt{position:relative;display:inline-flex;cursor:default;border-radius:50%}
-.bt:hover::after,.bt:focus::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:-4px;background:#13241a;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:6;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.bt-off::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:-4px;background:#13241a;color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:6;pointer-events:none;box-shadow:0 4px 10px rgba(0,0,0,.2)}
 .bt .bi title{display:none}
 .bt.sr{align-items:center;gap:2px;border-radius:9px;padding-right:2px}.bt.sr small{font-size:12px;font-weight:700;color:var(--ink)}.bdg small{font-size:12px;color:var(--mut);margin-left:2px}
 .kh{font-size:24px;margin:26px 0 8px}
@@ -160,7 +160,7 @@ button.nm.sqn{font:inherit;color:inherit;font-weight:inherit;text-decoration:non
 .mybd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}.mybd span{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 12px 4px 4px;font-size:14px;font-weight:600}
 .kcol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 24px}
 .kbox .kh{margin-bottom:2px}
-#note:empty{display:none}
+#note:empty{display:none}#tip{position:fixed;z-index:50;max-width:min(280px,calc(100vw - 24px));background:#13241a;color:#fff;font-size:13px;font-weight:600;line-height:1.35;padding:6px 10px;border-radius:8px;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}#tip.on{opacity:1}
 .pc-stage{position:relative;overflow:hidden;border-radius:16px;background:#0f3d24;color:#fff;min-height:170px;display:grid;place-items:end start;margin:8px 0 18px}
 .pc-wall{position:absolute;inset:-20px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px 10px;padding:14px;opacity:.16;font-family:"Barlow Condensed";font-weight:700;font-size:17px;letter-spacing:.06em;transform:rotate(-6deg)}
 .pc-wall span{display:grid;place-items:center;white-space:nowrap}
@@ -808,6 +808,15 @@ function route(){
 $('#pPos').innerHTML=posBoxes();
 $('#mDate').value=sunday();
 window.addEventListener('hashchange',route);
+{const T=document.createElement('div');T.id='tip';T.setAttribute('role','tooltip');document.body.appendChild(T);let cur=null,tt=0;
+ const show=el=>{cur=el;T.textContent=el.dataset.tip;T.classList.add('on');const r=el.getBoundingClientRect(),w=T.offsetWidth,h=T.offsetHeight;let x=r.left+r.width/2-w/2;x=Math.max(12,Math.min(x,innerWidth-w-12));let y=r.top-h-8;if(y<8)y=r.bottom+8;T.style.left=x+'px';T.style.top=y+'px'};
+ const hide=()=>{cur=null;T.classList.remove('on')};
+ document.addEventListener('mouseover',e=>{const b=e.target.closest('.bt[data-tip]');if(b)show(b);else if(cur&&Date.now()-tt>900)hide()});
+ document.addEventListener('focusin',e=>{const b=e.target.closest('.bt[data-tip]');if(b)show(b)});
+ document.addEventListener('focusout',()=>{if(Date.now()-tt>900)hide()});
+ document.addEventListener('touchstart',e=>{tt=Date.now();const b=e.target.closest('.bt[data-tip]');if(b)show(b);else hide()},{passive:true});
+ addEventListener('scroll',hide,true);}
+
 {let sx=null,sy=0,st=0;const M=document.querySelector('main');
  M.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length!==1||$('#ov').firstElementChild||e.target.closest('.scroll,input,textarea,select,.stp')){sx=null;return}sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
  M.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
