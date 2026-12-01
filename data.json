@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T10:20:44.796Z",
+ "updated": "2026-12-01T10:21:20.944Z",
  "players": [
   {
    "id": "pmx35pv9lcn0a7",
@@ -238,6 +238,15 @@
    ],
    "guest": true,
    "ts": 1796041965669
+  },
+  {
+   "name": "Umur Erdoğmuş",
+   "pos": [
+    "def"
+   ],
+   "guest": false,
+   "ts": 1796120480935,
+   "id": "pmx4jrctjhfgav"
   }
  ],
  "matches": [
