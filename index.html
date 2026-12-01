@@ -646,7 +646,7 @@ function rKulis(asc){
  const all=Object.values(S);let h='',g='';
  const duo=[];all.forEach(s=>Object.entries(s.mates).forEach(([j,q])=>{if(S[j]&&s.id<j&&q.n>=2)duo.push([s.id,j,q.n,q.w])}));
  duo.sort((x,y)=>y[3]/y[2]-x[3]/x[2]||y[2]-x[2]);
- h+=`<div class="kcol"><section class="kbox"><h3 class="kh">🤝 En iyi ikililer</h3><p class="ps">Aynı takımda en az 2 maç oynayanlar</p>`+(duo.length?`<table class="kt"><tbody>${duo.slice(0,5).map(([a,b,n,w])=>`<tr><td>${pB(a)}</td><td class="mid2">&amp;</td><td>${pB(b)}</td><td class="st2">${n} maçta %${Math.round(w/n*100)}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section>`;
+ h+=`<div class="kcol"><section class="kbox"><h3 class="kh">🤝 En iyi ikililer</h3><p class="ps">Aynı takımda en az 2 maç oynayanlar</p>`+(duo.length?`<table class="kt"><tbody>${duo.slice(0,5).map(([a,b,n,w])=>`<tr><td>${pB(a)} &amp; ${pB(b)}</td><td class="st2">${n} maçta %${Math.round(w/n*100)}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section>`;
  const riv=[];all.forEach(s=>Object.entries(s.vs).forEach(([j,q])=>{if(S[j]&&s.id<j)riv.push([s.id,j,q.n,q.w,q.d,q.n-q.w-q.d])}));
  riv.sort((x,y)=>y[2]-x[2]||Math.abs(x[3]-x[5])-Math.abs(y[3]-y[5]));
  h+=`<section class="kbox"><h3 class="kh">⚔️ Dev rekabet</h3><p class="ps">Karşı karşıya en çok oynayanlar</p>`+(riv.length?`<table class="kt"><tbody>${riv.slice(0,5).map(([a,b,n,w,d,l])=>`<tr><td>${pB(a)}</td><td class="mid2"><b class="vs">${w} – ${l}</b></td><td>${pB(b)}</td><td class="st2">${n} maç${d?` · ${d} beraberlik`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section></div>`;
@@ -670,7 +670,7 @@ function rKulis(asc){
  const gk=all.filter(s=>s.pos.includes('kal')).sort((x,y)=>y.m-x.m||(x.m?x.ga/x.m:0)-(y.m?y.ga/y.m:0)||x.name.localeCompare(y.name,'tr'));
  h+=`<section class="kbox"><h3 class="kh">🧤 Kaleciler</h3><p class="ps">Mevkisinde Kaleci olanlar · oynadığı maçlarda takımının yediği goller</p>`+(gk.length?`<div class="scroll"><table class="gkt"><thead><tr><th>Kaleci</th><th class="num">Maç</th><th class="num">Yenen gol</th><th class="num">Maç başına yenilen gol</th></tr></thead><tbody>${gk.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}</td><td class="num">${s.m}</td><td class="num">${s.m?s.ga:'–'}</td><td class="num"><b>${s.m?(s.ga/s.m).toFixed(1).replace('.',','):'–'}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Mevkisi Kaleci olan oyuncu yok.</p>')+`</section>`;
  const rk=`<section class="kbox"><h3 class="kh">🏆 Rekorlar</h3><dl class="rec">${rec.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`;
- el.innerHTML=rk+h+g;
+ el.innerHTML=rk+h.replace(/<section class="kbox"><h3 class="kh">🧤/,'<div class="kcol"><section class="kbox"><h3 class="kh">🧤')+g+'</div>';
 }
 
 const SUBN={form:'Form, son 5 maça bakar: galibiyet 3, beraberlik 1 sayılır. İsme dokununca oyuncunun detayları açılır.',gol:'Maç girerken işaretlenen goller. Kendi kalesine atılan goller sayılmaz.'};
