@@ -657,6 +657,7 @@ function rKulis(asc){
  rec.push(best(m=>-((+m.sa||0)+(+m.sb||0)),'En az gollü maç'));
  {let v=0,ws=[];asc.forEach(m=>Object.entries(m.g||{}).forEach(([i,n])=>{n=+n||0;if(!S[i]||n<1)return;if(n>v){v=n;ws=[]}if(n===v)ws.push([i,m])}));
   if(v>0){const ms=[...new Set(ws.map(x=>x[1]))].slice(-2).reverse();rec.push(['Tek maçta en çok gol',`${ws.map(([i])=>pB(i)).join(', ')} · ${v} gol<br>${ms.map(mlab).join('<br>')}`])}}
+ {const v=Math.max(0,...all.map(x=>x.gbs||0));if(v>=2)rec.push(['Art arda maçlarda gol',`${all.filter(x=>x.gbs===v).map(x=>pB(x.id)).join(', ')} · ${v} maç`])}
  const pr=(k,lab,suf,min)=>{const v=Math.max(0,...all.map(s=>s[k]));if(v<min)return;const ws=all.filter(s=>s[k]===v);rec.push([lab,`${ws.map(s=>pB(s.id)).join(', ')} · ${v} ${suf}`])};
  pr('bw','En uzun galibiyet serisi','maç',2);pr('bu','En uzun yenilmezlik serisi','maç',2);pr('ba','En uzun katılım serisi','maç',2);pr('m','En çok maça çıkan','maç',1);
  const wx=asc.filter(m=>m.w&&m.w.t!==''&&m.w.t!=null&&!isNaN(+m.w.t));
@@ -665,7 +666,7 @@ function rKulis(asc){
  asc.forEach(m=>{const k=String(m.date||'').slice(0,7),sa=+m.sa||0,sb=+m.sb||0;const o=mo[k]||(mo[k]={n:0,g:0,d:0});o.n++;o.g+=sa+sb;o.d+=Math.abs(sa-sb)});
  const tot=Object.values(mo).reduce((a,o)=>({n:a.n+o.n,g:a.g+o.g,d:a.d+o.d}),{n:0,g:0,d:0});
  const mrow=(lab,o,cl)=>`<tr class="${cl||''}"><td>${lab}</td><td class="num">${o.n}</td><td class="num">${o.g}</td><td class="num"><b>${f1(o.g/o.n)}</b></td><td class="num"><b>${f1(o.d/o.n)}</b></td></tr>`;
- g+=`<section class="kbox"><h3 class="kh">⚽ Aylık gol istatistikleri</h3><div class="scroll"><table class="gkt mtab"><thead><tr><th>Ay</th><th class="num">Maç</th><th class="num">Gol</th><th class="num">Maç başına gol</th><th class="num">Ortalama fark</th></tr></thead><tbody>`+
+ g+=`<section class="kbox"><h3 class="kh">⚽ Aylık gol istatistikleri</h3><p class="ps">Her ay oynanan maçlar ve atılan goller</p><div class="scroll"><table class="gkt mtab"><thead><tr><th>Ay</th><th class="num">Maç</th><th class="num">Gol</th><th class="num">Maç başına gol</th><th class="num">Ortalama fark</th></tr></thead><tbody>`+
   Object.keys(mo).sort().reverse().map(k=>mrow(esc(new Date(k+'-15T12:00:00').toLocaleDateString('tr-TR',{month:'long',year:'numeric'})),mo[k])).join('')+mrow('Tüm maçlar',tot,'tot')+`</tbody></table></div></section>`;
  const gk=all.filter(s=>s.pos.includes('kal')).sort((x,y)=>y.m-x.m||(x.m?x.ga/x.m:0)-(y.m?y.ga/y.m:0)||x.name.localeCompare(y.name,'tr'));
  h+=`<section class="kbox"><h3 class="kh">🧤 Kaleciler</h3><p class="ps">Mevkisinde Kaleci olanlar · oynadığı maçlarda takımının yediği goller</p>`+(gk.length?`<div class="scroll"><table class="gkt"><thead><tr><th>Kaleci</th><th class="num">Maç</th><th class="num">Yenen gol</th><th class="num">Maç başına yenilen gol</th></tr></thead><tbody>${gk.map(s=>`<tr><td><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}</td><td class="num">${s.m}</td><td class="num">${s.m?s.ga:'–'}</td><td class="num"><b>${s.m?(s.ga/s.m).toFixed(1).replace('.',','):'–'}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Mevkisi Kaleci olan oyuncu yok.</p>')+`</section>`;
