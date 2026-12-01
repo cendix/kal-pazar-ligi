@@ -158,6 +158,8 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .mybd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}.mybd span{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 12px 4px 4px;font-size:14px;font-weight:600}
 .kcol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 24px}
 .kbox .kh{margin-bottom:2px}
+.kbox{border:1px solid var(--line);border-radius:14px;padding:2px 16px 12px;margin:16px 0}.kbox .kh{margin-top:12px}.kcol{gap:16px;margin:16px 0}.kcol .kbox{margin:0}
+.kt{width:100%;border-collapse:collapse;margin-top:8px}.kt td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:middle}.kt tr:last-child td{border-bottom:0}.kt .mid2{text-align:center;padding:0 8px;white-space:nowrap;color:var(--mut)}.kt .mid2 .vs{margin:0}.kt .st2{text-align:right;font-weight:500;color:var(--mut);font-size:14px;padding-left:8px}@media(max-width:600px){.kbox{padding:2px 12px 10px}.kt td{font-size:14px}.kt .mid2{padding:0 5px}.kt .st2{font-size:12px;padding-left:6px}}
 .kl{margin:10px 0 0;padding:0;list-style:none;counter-reset:k}
 .kl li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .kl li>b{font-weight:500;color:var(--mut);font-size:14px}.vs{font-family:"Barlow Condensed";font-size:20px;margin:0 6px;color:var(--bib)}
@@ -379,7 +381,7 @@ function compute(){
  Object.values(S).forEach(s=>{const f=s.form.slice(-5);s.fr=f.length?f.reduce((a,r)=>a+(r==='w'?3:r==='d'?1:0),0)/(3*f.length):0});
  const asc=matches.slice().sort((x,y)=>-byNew(x,y));
  Object.values(S).forEach(s=>{let last=-1;asc.forEach((m,k)=>{if((m.a||[]).includes(s.id)||(m.b||[]).includes(s.id))last=k});
-  const p=players.find(x=>x.id===s.id)||{};s.miss=last>=0?asc.length-1-last:asc.filter(m=>(m.ts||0)>(p.ts||0)).length;s.never=last<0});
+  const p=players.find(x=>x.id===s.id)||{};s.miss=last>=0?asc.length-1-last:asc.length;s.never=last<0});
  order=Object.values(S).sort((x,y)=>y.m-x.m||(y.w/(y.m||1))-(x.w/(x.m||1))||y.fr-x.fr||x.name.localeCompare(y.name,'tr'));
 }
 const formHTML=(f,n)=>'<span class="form">'+f.slice(-n).map(r=>`<span class="f ${r}" title="${{w:'Galibiyet',d:'Beraberlik',l:'Mağlubiyet'}[r]}">${RES[r]}</span>`).join('')+'</span>';
@@ -633,10 +635,10 @@ function rKulis(asc){
  const all=Object.values(S);let h='',g='';
  const duo=[];all.forEach(s=>Object.entries(s.mates).forEach(([j,q])=>{if(S[j]&&s.id<j&&q.n>=2)duo.push([s.id,j,q.n,q.w])}));
  duo.sort((x,y)=>y[3]/y[2]-x[3]/x[2]||y[2]-x[2]);
- h+=`<div class="kcol"><section class="kbox"><h3 class="kh">🤝 En iyi ikililer</h3><p class="ps">Aynı takımda en az 2 maç oynayanlar</p>`+(duo.length?`<ol class="kl">${duo.slice(0,5).map(([a,b,n,w])=>`<li><span>${esc(nameOf(a))} & ${esc(nameOf(b))}</span><b>${n} maçta %${Math.round(w/n*100)}</b></li>`).join('')}</ol>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section>`;
+ h+=`<div class="kcol"><section class="kbox"><h3 class="kh">🤝 En iyi ikililer</h3><p class="ps">Aynı takımda en az 2 maç oynayanlar</p>`+(duo.length?`<table class="kt"><tbody>${duo.slice(0,5).map(([a,b,n,w])=>`<tr><td>${esc(nameOf(a))}</td><td class="mid2">&amp;</td><td>${esc(nameOf(b))}</td><td class="st2">${n} maçta %${Math.round(w/n*100)}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section>`;
  const riv=[];all.forEach(s=>Object.entries(s.vs).forEach(([j,q])=>{if(S[j]&&s.id<j)riv.push([s.id,j,q.n,q.w,q.d,q.n-q.w-q.d])}));
  riv.sort((x,y)=>y[2]-x[2]||Math.abs(x[3]-x[5])-Math.abs(y[3]-y[5]));
- h+=`<section class="kbox"><h3 class="kh">⚔️ Dev rekabet</h3><p class="ps">Karşı karşıya en çok oynayanlar</p>`+(riv.length?`<ol class="kl">${riv.slice(0,5).map(([a,b,n,w,d,l])=>`<li><span>${esc(nameOf(a))} <b class="vs">${w} – ${l}</b> ${esc(nameOf(b))}</span><b>${n} maç${d?` · ${d} beraberlik`:''}</b></li>`).join('')}</ol>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section></div>`;
+ h+=`<section class="kbox"><h3 class="kh">⚔️ Dev rekabet</h3><p class="ps">Karşı karşıya en çok oynayanlar</p>`+(riv.length?`<table class="kt"><tbody>${riv.slice(0,5).map(([a,b,n,w,d,l])=>`<tr><td>${esc(nameOf(a))}</td><td class="mid2"><b class="vs">${w} – ${l}</b></td><td>${esc(nameOf(b))}</td><td class="st2">${n} maç${d?` · ${d} beraberlik`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section></div>`;
  const rec=[];const mlab=m=>`<button class="recm" data-m="${esc(m.id)}">${+m.sa||0}–${+m.sb||0} · ${esc(fmtD(m.date))} ›</button>`;
  const best=(f,lab)=>{const v=Math.max(...asc.map(f));const ms=asc.filter(m=>f(m)===v);return [lab,mlab(ms[ms.length-1])]};
  rec.push(best(m=>Math.abs((+m.sa||0)-(+m.sb||0)),'En farklı skor'));
