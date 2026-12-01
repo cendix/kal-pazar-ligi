@@ -159,6 +159,7 @@ button.nm.sqn{font:inherit;color:inherit;font-weight:inherit;text-decoration:non
 .mybd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}.mybd span{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:4px 12px 4px 4px;font-size:14px;font-weight:600}
 .kcol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 24px}
 .kbox .kh{margin-bottom:2px}
+#note:empty{display:none}
 .kbox{border:1px solid var(--line);border-radius:14px;padding:2px 16px 12px;margin:16px 0}.kbox .kh{margin-top:12px}.kcol{gap:16px;margin:16px 0}.kcol .kbox{margin:0}
 .kt{width:100%;border-collapse:collapse;margin-top:8px}.kt td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:middle}.kt tr:last-child td{border-bottom:0}.kt .mid2{text-align:center;padding:0 8px;white-space:nowrap;color:var(--mut)}.kt .mid2 .vs{margin:0}.kt .st2{text-align:right;font-weight:500;color:var(--mut);font-size:14px;padding-left:8px}@media(max-width:600px){.kbox{padding:2px 12px 10px}.kt td{font-size:14px}.kt .mid2{padding:0 5px}.kt .st2{font-size:12px;padding-left:6px}}
 .kl{margin:10px 0 0;padding:0;list-style:none;counter-reset:k}
@@ -553,7 +554,7 @@ const serList=s=>{if(!s.ca)return[];const l=[];if(s.cw>=2)l.push(['flame',s.cw,s
  {const vv={};Object.entries(s.vsw||{}).forEach(([j,v])=>{if(S[j]&&v>=2)(vv[v]=vv[v]||[]).push(nameOf(j))});Object.entries(vv).sort((a,b)=>b[0]-a[0]).forEach(([v,ns])=>l.push(['vs',+v,andList(ns)+' karşısında '+v+' maçtır kazanıyor']))}
  if(s.pos.includes('kal')&&s.ck>=2)l.push(['net',s.ck,s.ck+' maçtır takımı 3\'ten az gol yiyor']);
  {const pv={};pairsOf(s.id).forEach(([j,v])=>(pv[v]=pv[v]||[]).push(nameOf(j)));Object.entries(pv).forEach(([v,ns])=>l.push(['duo',+v,andList(ns)+' ile '+v+' maçtır birlikte kazanıyor']))}
- if(s.ca>=2)l.push(['cal',s.ca,s.ca+' maçtır sahada']);return l};
+ if(s.ca>=2)l.unshift(['cal',s.ca,s.ca+' maçtır sahada']);return l};
 const miniSeries=s=>{const l=serList(s);if(!l.length)return'';return `<span class="bdg">${l.map(([ic,n,t])=>`<span class="bt sr" tabindex="0" data-tip="${t}"><svg width="18" height="18" viewBox="0 0 24 24" aria-label="${t}"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg></span>`).join('')}</span>`};
 function compute2(){
  const all=Object.values(S);REC={};
@@ -779,7 +780,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId){openId=null
  else if(!open&&lk!==null){b.style.position=b.style.top=b.style.left=b.style.right=b.style.overflow='';window.scrollTo(0,lk);lk=null}}).observe($('#ov'),{childList:true})}
 refresh();
 const note=t=>$('#note').textContent=t;
-const stamp=u=>{const d=new Date(u);note(isNaN(d)?'':'Son güncelleme: '+d.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))};
+const stamp=u=>{const d=new Date(u);note('')};
 try{preview=localStorage.getItem('kal-preview')==='1'}catch(e){}
 const mkBtn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',f);return b};
 const togglePreview=()=>{preview=!preview;try{localStorage.setItem('kal-preview',preview?'1':'')}catch(e){}if(preview)resetForm();applyMode();if(openId)rDetail()};
