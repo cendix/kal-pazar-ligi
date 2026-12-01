@@ -160,6 +160,24 @@ button.nm.sqn{font:inherit;color:inherit;font-weight:inherit;text-decoration:non
 .kcol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 24px}
 .kbox .kh{margin-bottom:2px}
 #note:empty{display:none}
+.pc-stage{position:relative;overflow:hidden;border-radius:16px;background:#0f3d24;color:#fff;min-height:170px;display:grid;place-items:end start;margin:8px 0 18px}
+.pc-wall{position:absolute;inset:-20px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px 10px;padding:14px;opacity:.16;font-family:"Barlow Condensed";font-weight:700;font-size:17px;letter-spacing:.06em;transform:rotate(-6deg)}
+.pc-wall span{display:grid;place-items:center;white-space:nowrap}
+.pc-head{position:relative;padding:18px 20px;background:linear-gradient(transparent,rgba(0,0,0,.55));width:100%;box-sizing:border-box}
+.pc-head h3{margin:6px 0 2px;font-size:26px}.pc-head p{margin:0;opacity:.85;font-size:14px}
+.pc-live{display:inline-block;background:#d62828;color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:4px}
+.pc-card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.pc-who{display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:6px;border-bottom:1px dashed var(--line)}
+.pc-av{width:44px;height:44px;border-radius:50%;background:#0f3d24;color:#fff;display:grid;place-items:center;font-family:"Barlow Condensed";font-size:20px;flex:none}
+.pc-who>div{flex:1;display:grid;gap:2px}button.nm.sqn.pc-nm{font-size:18px;font-weight:700}
+.pc-meta{font-size:13px;color:var(--mut)}.pc-mic{font-size:24px}
+.pc-tag{font-weight:700}.pc-tag.w{color:#2f855a}.pc-tag.l{color:#c53030}.pc-tag.d{color:var(--mut)}
+.pc-q{margin:12px 0 4px;font-size:14px;color:var(--mut)}.pc-q span{font-weight:700;color:var(--ink)}
+.pc-a{margin:0;padding:2px 0 2px 14px;border-left:3px solid var(--bib);font-size:17px;font-weight:600;line-height:1.45}
+.pc-a::before{content:"“"}.pc-a::after{content:"”"}
+.pc-note{font-size:13px;color:var(--mut);text-align:center;margin:6px 0 20px}
+@media(min-width:900px){#basin{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#basin .pc-stage,#basin .pc-note{grid-column:1/-1}}
+
 .kbox{border:1px solid var(--line);border-radius:14px;padding:2px 16px 12px;margin:16px 0}.kbox .kh{margin-top:12px}.kcol{gap:16px;margin:16px 0}.kcol .kbox{margin:0}
 .kt{width:100%;border-collapse:collapse;margin-top:8px}.kt td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:middle}.kt tr:last-child td{border-bottom:0}.kt .mid2{text-align:center;padding:0 8px;white-space:nowrap;color:var(--mut)}.kt .mid2 .vs{margin:0}.kt .st2{text-align:right;font-weight:500;color:var(--mut);font-size:14px;padding-left:8px}@media(max-width:600px){.kbox{padding:2px 12px 10px}.kt td{font-size:14px}.kt .mid2{padding:0 5px}.kt .st2{font-size:12px;padding-left:6px}}
 .kl{margin:10px 0 0;padding:0;list-style:none;counter-reset:k}
@@ -278,6 +296,7 @@ button.nm.sqn{font:inherit;color:inherit;font-weight:inherit;text-decoration:non
  <a href="#maclar" data-v="maclar">Maçlar</a>
  <a href="#istatistikler" data-v="istatistikler">İstatistikler</a>
  <a href="#basarilar" data-v="basarilar">Başarılar</a>
+ <a href="#basin" data-v="basin">Basın</a>
 </div></nav>
 <p class="note" id="note"></p>
 <main>
@@ -321,6 +340,10 @@ button.nm.sqn{font:inherit;color:inherit;font-weight:inherit;text-decoration:non
   <header><div><h2>Başarılar</h2></div></header>
   <div id="rz"></div>
  </section>
+ <section id="v-basin" hidden>
+  <header><div><h2>Basın toplantısı</h2></div></header>
+  <div id="basin"></div>
+ </section>
  <section id="v-istatistikler" hidden>
   <header><div><h2>İstatistikler</h2></div></header>
   <div id="kl"></div>
@@ -343,7 +366,7 @@ const normPos=v=>(Array.isArray(v)?v:[v]).filter(k=>POS[k]);
 const posTxt=s=>s.pos.map(k=>POS[k]).join(', ');
 const posBoxes=(sel=[])=>Object.entries(POS).map(([k,v])=>`<label class="pchk"><input type="checkbox" value="${k}" ${sel.includes(k)?'checked':''}>${v}</label>`).join('');
 const posVal=el=>[...el.querySelectorAll('input:checked')].map(i=>i.value);
-const VIEWS=['oyuncular','maclar','istatistikler','basarilar'];
+const VIEWS=['oyuncular','maclar','istatistikler','basarilar','basin'];
 const RES={w:'G',d:'B',l:'M'};
 let db=null,players=[],matches=[],S={},order=[],loaded={p:false,m:false},local=false;
 let ro=false,canW=null,preview=false,sel={},gSel={},ogSel={},sub='form',editId=null,openId=null,armed=null,toastT=null;
@@ -684,7 +707,54 @@ function rGK(){const el=$('#gk');if(!loaded.m){el.innerHTML='';return}
  el.innerHTML=`<table class="lbt gkk"><thead><tr><th class="num">#</th><th>Oyuncu</th><th class="num">${sth('g','Gol','gk')}</th><th class="num">${sth('m','Maç','gk')}</th><th class="num">${sth('r','Maç başına','gk')}</th>${anyOg?'<th class="num hide-s">KK</th>':''}</tr></thead><tbody>`+
   l.map(s=>{const rk=RK[s.id];return `<tr class="${rk===1?'king':''}"><td class="num rk">${rk===1?'👑':rk}</td><td class="pn"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.ht?`<span class="ps">${s.ht} hat-trick</span>`:''}</td><td class="num"><b class="gb">${s.goals}</b></td><td class="num">${s.m}</td><td class="num">${(s.goals/(s.m||1)).toFixed(2).replace('.',',')}</td>${anyOg?`<td class="num hide-s">${s.og||''}</td>`:''}</tr>`}).join('')+'</tbody></table>';
 }
-function refresh(){compute();const asc=compute2();rTop();rLB();rGK();rSub();rAway();rPick();rMatches();rBadges(asc);rKulis(asc);if(openId)rDetail()}
+const hsh=t=>{let h=2166136261;for(const c of String(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const pk=(a,k)=>a[hsh(k)%a.length];
+const PRESS=['KAL TV','Pazar Gazetesi','Kalamış FM','Halısaha Postası','Spor Bülteni'];
+const QA={
+ scorer:[["{g} gol attınız. Bu performansın sırrı ne?",["Sabah kahvaltıda menemen yedim. Soğanlı. Bu konuyu tartışmaya açmayacağım.","Ben sadece ayağımı uzattım, top kendini bana teslim etti.","Hafta boyunca evde çorap topuyla çalıştım. Eşim şahit.","Gol atmak benim için iş değil, misyon. Bunu böyle yazın lütfen."]],
+  ["Gol krallığı yarışı hakkında ne düşünüyorsunuz?",["Krallık falan beni ilgilendirmiyor. Ama tablonun ekran görüntüsünü aldım, o ayrı.","Ben takım oyuncusuyum. Takım da benim gol atmamı istiyor, ne yapayım.","Sıralamaya bakmıyorum. Günde üç kere bakıyorum."]]],
+ win:[["Galibiyeti nasıl değerlendiriyorsunuz?",["Rakibe saygı duyuyoruz ama bugün saha bizimdi. Top da bizimdi.","Planladığımız oyunu oynadık. Plan neydi hatırlamıyorum ama oynadık.","Bu galibiyeti maça gelemeyen arkadaşlara armağan ediyorum. Gelselerdi belki kaybederdik."]],
+  ["Takım ruhu hakkında ne söylersiniz?",["Biz bir aileyiz. Bazen birbirine pas vermeyen bir aile ama aile.","Soyunma odasında kimse kimseyle tartışmadı. Çünkü soyunma odası yok.","Herkes pozisyonunu biliyordu. Bilmeyenlere ben bağırarak hatırlattım."]]],
+ lkeep:[["{c} gol yediniz. Zor bir akşam mıydı?",["Gollerin yarısı ofsayttı. Evet halı sahada ofsayt yok, ben de onu söylüyorum.","Ben kurtardıklarıma bakıyorum. Saymadım ama çoktu.","Defansın önümde ne yaptığını ben de anlamaya çalışıyorum. Basın aracılığıyla soruyorum.","Eldivenlerim yeni, henüz alışamadım. Pazar'a kadar alışırım."]],
+  ["Haftaya ne değişecek?",["Kaleyi biraz küçültmeyi teklif edeceğim. Yönetime yazdım.","Aynen devam. Panik yok. Biraz panik var.","Kale arkasına top toplayıcı istiyorum. Yürümekten moralim bozuluyor."]]],
+ wkeep:[["Takımınız sadece {c} gol yedi. Kalede güven verdiniz mi?",["Kale benim evim. Misafir sevmem.","Bazı kurtarışları ben de izlemek istiyorum, kayıt var mı?","Defansa teşekkür ederim. Ama asıl teşekkürü kendime ediyorum."]]],
+ lose:[["Mağlubiyetin sebebi neydi?",["Zemin ağırdı. Hava ağırdı. Rakip de biraz ağırdı ama bunu söylemeyeyim.","Hakem kararlarını yorumlamayacağım. Hakem yoktu, asıl onu yorumlayacağım.","İlk yarı iyiydik, ikinci yarı da iyiydik. Skor iyi değildi.","Bize yakışmayan bir oyun oynadık. Rakibe yakıştı ama, tebrik ederim."]],
+  ["Taraftarlara mesajınız var mı?",["Taraftarımız yok ama olsaydı onlardan özür dilerdim.","WhatsApp grubunda konuşuruz. Sesli mesaj atmayın lütfen.","Pazar günü daha güçlü döneceğiz. Cumartesi erken yatacağım, söz."]]],
+ draw:[["Beraberlik adil bir sonuç mu?",["Bence biz kazandık ama skor tabelası öyle düşünmüyor.","Adil. Kimse mutlu değil, demek ki adil.","İki takım da kazanmayı hak etmedi. Bunu gururla söylüyorum."]]],
+ streak:[["{n} maçtır kazanıyorsunuz. Seriyi neye bağlıyorsunuz?",["Aynı çorabı yıkamadan giyiyorum. Bunu yazmayın.","Seri benim değil, takımın. Ama takımlar her hafta değişiyor, yani benim.","Kazanacak takıma düşmeyi iyi biliyorum. Buna da yetenek diyelim."]]],
+ dry:[["{n} maçtır galibiyet yok. Ne söyleyeceksiniz?",["Kura bana karşı. Bunu resmi olarak kayda geçirmek istiyorum.","Galibiyet geliyor, yolda. Trafik var biraz.","Ben kazanmayı değil, oyunu seviyorum. Ama kazanmayı da özledim."]]],
+ rain:[["Yağmur oyunu nasıl etkiledi?",["Yağmur iki takıma da yağdı. Ama bize biraz daha fazla yağdı bence.","Biz İngiliz futbolu oynuyoruz, yağmur bizim lehimize. Bugün değildi."]]],
+ cold:[["Soğuk hava oyunu etkiledi mi?",["Ayaklarımı ikinci dakikada hissetmeyi bıraktım. Kaçan paslar bundan.","Soğuk iyi geldi, kafam serinledi. Pas vermediğim anlar sıcaklıktan."]]]
+};
+function pressFor(m){
+ const A=(m.a||[]).filter(i=>S[i]),B=(m.b||[]).filter(i=>S[i]),sa=+m.sa||0,sb=+m.sb||0,w=m.w||{};
+ if(!A.length||!B.length)return [];
+ const draw=sa===sb,W=sa>=sb?A:B,L=sa>=sb?B:A,cW=sa>=sb?sb:sa,cL=sa>=sb?sa:sb,g=i=>+(m.g||{})[i]||0,kal=i=>S[i].pos.includes('kal');
+ const used=new Set(),out=[];const take=(i,role,vars,tag)=>{if(i==null||used.has(i))return;used.add(i);out.push({i,role,vars,tag})};
+ const top=T=>T.slice().sort((x,y)=>g(y)-g(x)||hsh(m.id+x)-hsh(m.id+y))[0];
+ if(draw){const t=top(A.concat(B));take(t,g(t)?'scorer':'draw',{g:g(t)},'Berabere')}
+ else{const t=top(W);if(g(t))take(t,'scorer',{g:g(t)},'Galip');else{const k=W.find(kal);take(k||t,k?'wkeep':'win',{c:cW},'Galip')}}
+ {const k=L.find(kal);if(k)take(k,'lkeep',{c:cL},draw?'Berabere':'Mağlup');else take(pk(L.filter(i=>!used.has(i)),m.id+'l'),draw?'draw':'lose',{},draw?'Berabere':'Mağlup')}
+ const all=A.concat(B).filter(i=>!used.has(i));
+ const st=all.filter(i=>S[i].cw>=2).sort((x,y)=>S[y].cw-S[x].cw)[0],dr=all.filter(i=>S[i].cn>=2).sort((x,y)=>S[y].cn-S[x].cn)[0];
+ const tg=i=>draw?'Berabere':W.includes(i)?'Galip':'Mağlup';
+ if(st!=null)take(st,'streak',{n:S[st].cw},tg(st));else if(dr!=null)take(dr,'dry',{n:S[dr].cn},tg(dr));
+ else{const r=pk(all,m.id+'x');if(r!=null)take(r,draw?'draw':W.includes(r)?'win':'lose',{},tg(r))}
+ const extra=w.k==='yagmur'?'rain':(w.t!==''&&w.t!=null&&!isNaN(+w.t)&&+w.t<=8)?'cold':null;
+ return out.map((o,ix)=>{const qs=QA[o.role],side=o.tag==='Galip'?QA.win[1]:QA.lose[1];
+  let list=[qs[0],qs[1]||side];if(extra&&ix===1)list[1]=QA[extra][0];if(list[1]===list[0])list[1]=side;
+  return {...o,qa:list.map(([q,as],k)=>[q.replace(/\{(\w)\}/g,(_,v)=>o.vars[v]),pk(as,m.id+o.i+k),pk(PRESS,m.id+o.i+k+'p')])}});
+}
+function rBasin(asc){const el=$('#basin');if(!el)return;if(!loaded.m){el.innerHTML='';return}
+ const m=asc[asc.length-1];if(!m){el.innerHTML='<div class="empty"><p style="margin:0">İlk maç oynanınca basın toplantısı burada olacak.</p></div>';return}
+ const sa=+m.sa||0,sb=+m.sb||0,P=pressFor(m),wall=Array.from({length:24},(_,i)=>`<span>${i%2?'KAL PAZAR LİGİ':'🦉'}</span>`).join('');
+ el.innerHTML=`<div class="pc-stage"><div class="pc-wall" aria-hidden="true">${wall}</div><div class="pc-head"><span class="pc-live">● CANLI</span><h3>Maç sonrası basın toplantısı</h3><p>${esc(fmtD(m.date))} · ${Math.max(sa,sb)}–${Math.min(sa,sb)}${wxTxt(m)?' · '+esc(wxTxt(m)):''}</p></div></div>`+
+ P.map(o=>{const s=S[o.i];return `<article class="pc-card"><div class="pc-who"><span class="pc-av">${esc(ini(s.name))}</span><div><button class="nm sqn pc-nm" data-p="${esc(s.id)}">${esc(s.name)}</button><span class="pc-meta">${posTxt(s)} · <b class="pc-tag ${o.tag==='Galip'?'w':o.tag==='Mağlup'?'l':'d'}">${o.tag}</b></span></div><span class="pc-mic" aria-hidden="true">🎙️</span></div>
+  ${o.qa.map(([q,a,src])=>`<p class="pc-q"><span>${esc(src)}:</span> ${esc(q)}</p><blockquote class="pc-a">${esc(a)}</blockquote>`).join('')}</article>`}).join('')+
+ `<p class="pc-note">Bu röportajlar tamamen hayal ürünüdür. Benzerlikler tesadüf değil ama kötü niyet de yok. 😄</p>`;
+}
+
+function refresh(){compute();const asc=compute2();rTop();rLB();rGK();rSub();rAway();rPick();rMatches();rBadges(asc);rKulis(asc);rBasin(asc);if(openId)rDetail()}
 
 async function put(col,id,data){
  if(db){try{await db.collection(col).doc(id).set(data);return true}catch(e){toast(errMsg(e));return false}}
