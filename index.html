@@ -516,6 +516,8 @@ IC.duo='<g fill="#fff"><circle cx="8" cy="8" r="3.4"/><circle cx="16" cy="8" r="
 IC.sun='<circle cx="12" cy="12" r="4.5" fill="#fff"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
 IC.ball='<circle cx="12" cy="12" r="8.5" fill="#fff"/><path d="M12 8.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8z" fill="#13241a"/><path d="M12 3.5v4.7M15.2 10.5l4.6-1.6M14 14.3l2.8 4M10 14.3l-2.8 4M8.8 10.5l-4.6-1.6" stroke="#13241a" stroke-width="1.2"/>';
 IC.ball3='<g fill="#fff"><circle cx="7" cy="15" r="4.2"/><circle cx="17" cy="15" r="4.2"/><circle cx="12" cy="7.5" r="4.2"/></g>';
+IC.lock='<rect x="5" y="10.5" width="14" height="10" rx="2" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/>';
+IC.vs='<path d="M5 4l9.5 9.5M19 4L9.5 13.5M4 16.5l3.5 3.5M20 16.5L16.5 20M6.5 14.5l3 3M17.5 14.5l-3 3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>';
 const BADGES=[
  {id:'m10',n:'10 maç',d:'10 maça çıktı.',ic:'#10',c:'#2b6cb0',t:s=>s.m>=10},
  {id:'m25',n:'25 maç',d:'25 maça çıktı.',ic:'#25',c:'#553c9a',t:s=>s.m>=25},
@@ -540,19 +542,22 @@ const bIcon=(b,z)=>`<svg class="bi" width="${z}" height="${z}" viewBox="0 0 24 2
 const miniBadges=s=>{const l=s.badges.filter(b=>b.id!=='ilk');if(!l.length)return'';const sh=l.slice(-4);return `<span class="bdg">${sh.map(b=>`<span class="bt" tabindex="0" data-tip="${b.n}">${bIcon(b,18)}</span>`).join('')}${l.length>4?`<span class="bt" tabindex="0" data-tip="${l.slice(0,-4).map(b=>b.n).join(', ')}"><small>+${l.length-4}</small></span>`:''}</span>`};
 let REC={};
 const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1];
-const SER_C={flame:'#e8590c',shield:'#0b5d63',cal:'#6b46c1',bolt:'#b7791f',net:'#2b6cb0',duo:'#c2185b'};let PAIR={};
+const SER_C={flame:'#e8590c',shield:'#0b5d63',cal:'#6b46c1',bolt:'#b7791f',net:'#2b6cb0',duo:'#c2185b',ball:'#2f855a',ball3:'#276749',lock:'#1a365d',vs:'#9b2c2c'};let PAIR={};
 const duoGroups=()=>{const by={};Object.entries(PAIR).forEach(([k,v])=>{if(v>=3)(by[v]=by[v]||[]).push(k.split('|'))});const out=[];
  Object.entries(by).forEach(([v,pr])=>{const par={};const f=x=>par[x]===undefined||par[x]===x?(par[x]=x):(par[x]=f(par[x]));pr.forEach(([a,b])=>{par[f(a)]=f(b)});
   const comp={};pr.flat().forEach(x=>{(comp[f(x)]=comp[f(x)]||new Set()).add(x)});Object.values(comp).forEach(st=>out.push({v:+v,ids:[...st].filter(i=>S[i])}))});return out};
-const pairsOf=id=>Object.entries(PAIR).filter(([k,v])=>v>=3&&k.split('|').includes(id)).map(([k,v])=>[k.split('|').find(x=>x!==id),v]);
-const serList=s=>{if(!s.ca)return[];const l=[];if(s.cw>=2)l.push(['flame',s.cw,s.cw+' maçtır kazanıyor']);else if(s.cu>=3)l.push(['shield',s.cu,s.cu+' maçtır yenilmiyor']);
- if(s.cf>=2)l.push(['bolt',s.cf,s.cf+' maçtır farklı kazanıyor']);if(s.pos.includes('kal')&&s.ck>=3)l.push(['net',s.ck,s.ck+' maçtır takımı 3\'ten az gol yiyor']);
+const pairsOf=id=>Object.entries(PAIR).filter(([k,v])=>v>=2&&k.split('|').includes(id)).map(([k,v])=>[k.split('|').find(x=>x!==id),v]);
+const serList=s=>{if(!s.ca)return[];const l=[];if(s.cw>=2)l.push(['flame',s.cw,s.cw+' maçtır kazanıyor']);else if(s.cu>=2)l.push(['shield',s.cu,s.cu+' maçtır yenilmiyor']);
+ if(s.cf>=2)l.push(['bolt',s.cf,s.cf+' maçtır farklı kazanıyor']);if(s.gsc>=2&&s.gsc>s.g2c)l.push(['ball',s.gsc,s.gsc+' maçtır gol atıyor']);if(s.g2c>=2)l.push(['ball3',s.g2c,s.g2c+' maçtır en az 2 gol atıyor']);
+ if((s.pos.includes('kal')||s.pos.includes('def'))&&s.csc>=2)l.push(['lock',s.csc,s.csc+' maçtır kalesini gole kapatıyor']);
+ {const vv={};Object.entries(s.vsw||{}).forEach(([j,v])=>{if(S[j]&&v>=2)(vv[v]=vv[v]||[]).push(nameOf(j))});Object.entries(vv).sort((a,b)=>b[0]-a[0]).forEach(([v,ns])=>l.push(['vs',+v,andList(ns)+' karşısında '+v+' maçtır kazanıyor']))}
+ if(s.pos.includes('kal')&&s.ck>=2)l.push(['net',s.ck,s.ck+' maçtır takımı 3\'ten az gol yiyor']);
  {const pv={};pairsOf(s.id).forEach(([j,v])=>(pv[v]=pv[v]||[]).push(nameOf(j)));Object.entries(pv).forEach(([v,ns])=>l.push(['duo',+v,andList(ns)+' ile '+v+' maçtır birlikte kazanıyor']))}
- if(s.ca>=3)l.push(['cal',s.ca,s.ca+' maçtır kaçırmadı']);return l};
+ if(s.ca>=2)l.push(['cal',s.ca,s.ca+' maçtır kaçırmadı']);return l};
 const miniSeries=s=>{const l=serList(s);if(!l.length)return'';return `<span class="bdg">${l.map(([ic,n,t])=>`<span class="bt sr" tabindex="0" data-tip="${t}"><svg width="18" height="18" viewBox="0 0 24 24" aria-label="${t}"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg><small>${n}</small></span>`).join('')}</span>`};
 function compute2(){
  const all=Object.values(S);REC={};
- all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1,fi:-1,cf:0,ck:0,sun:0,rht:0,gsc:0,gbs:0,rg:0,rcs:0,cs:0,pbg:0,pw:0,cn:0}));PAIR={};let RB={mg:-1,mm:-1,lo:null,hi:null,lead:null};
+ all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1,fi:-1,cf:0,ck:0,sun:0,rht:0,gsc:0,gbs:0,rg:0,rcs:0,cs:0,pbg:0,pw:0,cn:0,g2c:0,csc:0,vsw:{}}));PAIR={};let RB={mg:-1,mm:-1,lo:null,hi:null,lead:null};
  const snap=s=>({m:s.rm,w:s.rw,ba:s.ba,bw:s.bw,bu:s.bu,rain:s.rain,cold:s.cold,big:s.big,sun:s.sun,ht:s.rht,gbs:s.gbs,goals:s.rg,cs:s.rcs,pos:s.pos});
  const quiet=['ilk','m10','m25','m50','hattrick'];
  const asc=matches.slice().sort((x,y)=>-byNew(x,y)).filter(m=>(m.a||[]).some(i=>S[i])&&(m.b||[]).some(i=>S[i]));
@@ -568,9 +573,9 @@ function compute2(){
    s.cn=r==='w'?0:s.cn+1;if(r==='w'){s.cw++;s.cu++}else if(r==='d'){s.cw=0;s.cu++}else{s.cw=0;s.cu=0}
    s.cf=(r==='w'&&Math.abs(sa-sb)>=3)?s.cf+1:0;s.ck=(A.includes(s.id)?sb:sa)<3?s.ck+1:0;
    if(r==='w'&&s.pw>=2&&s.cw===s.pw+1)pbw.push([s.name,s.cw]);s.bw=Math.max(s.bw,s.cw);s.bu=Math.max(s.bu,s.cu);
-   {const gg=+(m.g||{})[s.id]||0;s.gsc=gg>0?s.gsc+1:0;s.gbs=Math.max(s.gbs,s.gsc);if(gg>=3)s.rht++;if(gg>=2&&gg<3&&gg>s.pbg&&s.pbg>=1)pbg.push([s.name,gg]);s.pbg=Math.max(s.pbg,gg);s.rg+=gg;if((A.includes(s.id)?sb:sa)===0){s.rcs++;s.cs++}}
+   {const gg=+(m.g||{})[s.id]||0;s.gsc=gg>0?s.gsc+1:0;s.g2c=gg>=2?s.g2c+1:0;s.csc=(A.includes(s.id)?sb:sa)===0?s.csc+1:0;s.gbs=Math.max(s.gbs,s.gsc);if(gg>=3)s.rht++;if(gg>=2&&gg<3&&gg>s.pbg&&s.pbg>=1)pbg.push([s.name,gg]);s.pbg=Math.max(s.pbg,gg);s.rg+=gg;if((A.includes(s.id)?sb:sa)===0){s.rcs++;s.cs++}}
    if(r==='w'){if(w.k==='acik')s.sun++;if(w.k==='yagmur')s.rain++;if(w.t!==''&&w.t!=null&&!isNaN(+w.t)&&+w.t<=5)s.cold++;if(Math.abs(sa-sb)>=5)s.big++}
-   const opp=A.includes(s.id)?B:A;opp.forEach(j=>{const q=s.vs[j]||(s.vs[j]={n:0,w:0,d:0});q.n++;if(r==='w')q.w++;if(r==='d')q.d++});
+   const opp=A.includes(s.id)?B:A;opp.forEach(j=>{s.vsw[j]=r==='w'?(s.vsw[j]||0)+1:0;const q=s.vs[j]||(s.vs[j]={n:0,w:0,d:0});q.n++;if(r==='w')q.w++;if(r==='d')q.d++});
   });
   const seen=new Set();[[A,sa>sb],[B,sb>sa]].forEach(([T,won])=>{for(let x=0;x<T.length;x++)for(let y=x+1;y<T.length;y++){const k=[T[x],T[y]].sort().join('|');seen.add(k);PAIR[k]=won?(PAIR[k]||0)+1:0}});
   Object.keys(PAIR).forEach(k=>{if(!seen.has(k))PAIR[k]=0});
