@@ -129,6 +129,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .ser li{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:var(--card);border-radius:12px}
 .ser li svg{flex:none;margin-top:2px}.ser li b{font-size:16px}.ser li p{margin:2px 0 0;font-size:14px}.ser .nm{font-size:14px;text-decoration:underline;text-underline-offset:2px}
 .nw{white-space:nowrap}
+button.nm.sqn{font:inherit;color:inherit;font-weight:inherit;text-decoration:none;white-space:nowrap;overflow:visible;padding:0;display:inline;cursor:pointer}button.nm.sqn:hover{text-decoration:underline;text-underline-offset:2px}.kcr{width:26px;height:26px;display:inline-grid;place-items:center;font-size:18px}
 .seg{display:inline-flex;background:var(--card);border-radius:12px;padding:4px;gap:4px;margin:4px 0 8px}
 .seg button{border:0;background:none;min-height:40px;padding:0 16px;border-radius:9px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
@@ -453,10 +454,13 @@ function rGoalsEd(){
 ['#sa','#sb'].forEach(q=>document.querySelector(q).addEventListener('input',()=>rGoalsEd()));
 
 const PR={kal:0,def:1,ort:2,for:3};const prk=i=>{const p=S[i]?S[i].pos:[];return p.length?Math.min(...p.map(k=>PR[k]??9)):9};
+const pB=i=>S[i]?`<button class="nm sqn" data-p="${esc(i)}">${esc(nameOf(i))}</button>`:esc(nameOf(i));
+const linkNames=h=>{const ps=Object.values(S).filter(x=>x.name).sort((a,b)=>b.name.length-a.name.length);if(!ps.length)return h;const mp={};ps.forEach(x=>mp[esc(x.name)]=x.id);
+ const re=new RegExp('(?<![\\p{L}])('+Object.keys(mp).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');return h.replace(re,n=>`<button class="nm sqn" data-p="${esc(mp[n])}">${n}</button>`)};
 const sortSq=ids=>(ids||[]).filter(i=>S[i]).sort((x,y)=>prk(x)-prk(y)||nameOf(x).localeCompare(nameOf(y),'tr'));
 const gx=n=>n>1?'x'+n:'';
 const squad=(m,t)=>{const ids=sortSq(t==='a'?m.a:m.b);if(!ids.length)return '<span class="ps">silinmiş oyuncular</span>';
- return ids.map(i=>{const g=+(m.g||{})[i]||0,o=+(m.og||{})[i]||0;return `<span class="nw">${esc(nameOf(i))}${g?` <span class="gi">${'⚽'.repeat(Math.min(g,10))}</span>`:''}${o?` <span class="gi kk">(kk${o>1?' x'+o:''})</span>`:''}</span>`}).join(', ')};
+ return ids.map(i=>{const g=+(m.g||{})[i]||0,o=+(m.og||{})[i]||0;return `<span class="nw">${S[i]?`<button class="nm sqn" data-p="${esc(i)}">${esc(nameOf(i))}</button>`:esc(nameOf(i))}${g?` <span class="gi">${'⚽'.repeat(Math.min(g,10))}</span>`:''}${o?` <span class="gi kk">(kk${o>1?' x'+o:''})</span>`:''}</span>`}).join(', ')};
 const scorers=(m,t)=>{const mine=t==='a'?m.a||[]:m.b||[],opp=t==='a'?m.b||[]:m.a||[];
  const l=[...mine.filter(i=>S[i]&&+(m.g||{})[i]>0).map(i=>[nameOf(i),+m.g[i],0]).sort((x,y)=>y[1]-x[1]),...opp.filter(i=>S[i]&&+(m.og||{})[i]>0).map(i=>[nameOf(i),+m.og[i],1])];
  return l.length?`<p class="gl">⚽ ${l.map(([n,c,k])=>esc(n)+(c>1?' '+c:'')+(k?' (kk)':'')).join(', ')}</p>`:''};
@@ -475,17 +479,18 @@ function cardHTML(m){{const sa=+m.sa||0,sb=+m.sb||0;return `<article class="mi $
    <div class="sbed edo"><button class="sbb" data-editm="${esc(m.id)}">Düzenle</button><button class="sbb red" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></div>
   </div>
   <div class="tl ta">${squad(m,'a')}</div><div></div><div class="tl">${squad(m,'b')}</div>
-  ${REC[m.id]?`<div class="rcp"><p><b><svg class="mic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Maç raporu</b> ${esc(REC[m.id].join(' '))}</p><button class="btn ghost edo" data-copy="${esc(m.id)}">Kopyala</button></div>`:''}</article>`}}
+  ${REC[m.id]?`<div class="rcp"><p><b><svg class="mic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Maç raporu</b> ${linkNames(esc(REC[m.id].join(' ')))}</p><button class="btn ghost edo" data-copy="${esc(m.id)}">Kopyala</button></div>`:''}</article>`}}
 
 function rDetail(){
  const s=S[openId];const ov=$('#ov');
  if(!s){ov.innerHTML='';openId=null;return}
  const ms=Object.entries(s.mates).filter(([j,q])=>S[j]&&q.n>=2).map(([j,q])=>({j,n:q.n,p:q.w/q.n})).sort((x,y)=>y.p-x.p||y.n-x.n);
- const li=o=>`<li><span>${esc(nameOf(o.j))}</span><span>${o.n} maçta %${Math.round(o.p*100)}</span></li>`;
+ const li=o=>`<li><span>${pB(o.j)}</span><span>${o.n} maçta %${Math.round(o.p*100)}</span></li>`;
  ov.innerHTML=`<div class="ov" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.name)}">
   <div class="sh"><div style="flex:1"><h2>${esc(s.name)}</h2><span class="ps">${posTxt(s)}</span>${s.guest?'<span class="tag">Misafir</span>':''} ${flHTML(s)}</div><button class="btn ghost" data-close="1" aria-label="Kapat">Kapat</button></div>
   <div class="grid4"><div><b>${s.m}</b>maç</div><div><b>${s.w}-${s.d}-${s.l}</b>G-B-M</div><div><b>${pct(s)}</b>galibiyet</div>${s.pos.includes('kal')?`<div><b>${s.ga}</b>yenilen gol</div>`:`<div><b>${s.goals}</b>gol</div>`}</div>
-  ${s.badges&&s.badges.length?`<p class="sec">Rozetler</p><div class="mybd">${s.badges.map(b=>`<span>${bIcon(b,26)}${b.n}</span>`).join('')}</div>`:''}
+  ${(()=>{const gm=Math.max(0,...Object.values(S).map(x=>x.goals||0)),king=s.goals>0&&s.goals===gm,bl=s.badges||[];return king||bl.length?`<p class="sec">Başarılar</p><div class="mybd">${king?`<span><b class="kcr">👑</b>Gol kralı · ${s.goals} gol</span>`:''}${bl.map(b=>`<span>${bIcon(b,26)}${b.n}</span>`).join('')}</div>`:''})()}
+  ${(()=>{const sl=serList(s);return sl.length?`<p class="sec">Seriler</p><div class="mybd">${sl.map(([ic,n,t])=>`<span><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg>${linkNames(esc(t))}</span>`).join('')}</div>`:''})()}
   ${s.goals?`<p class="sec">Golleri</p><ul class="mates">${matches.slice().sort(byNew).filter(m=>+(m.g||{})[s.id]>0).map(m=>`<li><button class="recm" data-m="${esc(m.id)}">${esc(fmtD(m.date))} · ${+m.sa||0}–${+m.sb||0} ›</button><span>${'⚽'.repeat(Math.min(+m.g[s.id],10))}</span></li>`).join('')}</ul>`:''}
   ${s.m?`<p class="sec">Son maçlar <span class="dir">en güncel →</span></p><div style="margin:6px 0 4px">${formHTML(s.form,10)}</div>`:'<p class="hint">Henüz maç oynamadı.</p>'}
   ${ms.length?`<p class="sec">En iyi anlaştığı takım arkadaşları</p><ul class="mates">${ms.slice(0,3).map(li).join('')}</ul>`+(ms.length>3?`<p class="sec">Birlikte en çok zorlandıkları</p><ul class="mates">${ms.slice(-2).reverse().map(li).join('')}</ul>`:''):s.m?'<p class="hint">Takım arkadaşı istatistiği için aynı kişiyle en az 2 maç gerekiyor.</p>':''}
@@ -635,18 +640,18 @@ function rKulis(asc){
  const all=Object.values(S);let h='',g='';
  const duo=[];all.forEach(s=>Object.entries(s.mates).forEach(([j,q])=>{if(S[j]&&s.id<j&&q.n>=2)duo.push([s.id,j,q.n,q.w])}));
  duo.sort((x,y)=>y[3]/y[2]-x[3]/x[2]||y[2]-x[2]);
- h+=`<div class="kcol"><section class="kbox"><h3 class="kh">🤝 En iyi ikililer</h3><p class="ps">Aynı takımda en az 2 maç oynayanlar</p>`+(duo.length?`<table class="kt"><tbody>${duo.slice(0,5).map(([a,b,n,w])=>`<tr><td>${esc(nameOf(a))}</td><td class="mid2">&amp;</td><td>${esc(nameOf(b))}</td><td class="st2">${n} maçta %${Math.round(w/n*100)}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section>`;
+ h+=`<div class="kcol"><section class="kbox"><h3 class="kh">🤝 En iyi ikililer</h3><p class="ps">Aynı takımda en az 2 maç oynayanlar</p>`+(duo.length?`<table class="kt"><tbody>${duo.slice(0,5).map(([a,b,n,w])=>`<tr><td>${pB(a)}</td><td class="mid2">&amp;</td><td>${pB(b)}</td><td class="st2">${n} maçta %${Math.round(w/n*100)}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section>`;
  const riv=[];all.forEach(s=>Object.entries(s.vs).forEach(([j,q])=>{if(S[j]&&s.id<j)riv.push([s.id,j,q.n,q.w,q.d,q.n-q.w-q.d])}));
  riv.sort((x,y)=>y[2]-x[2]||Math.abs(x[3]-x[5])-Math.abs(y[3]-y[5]));
- h+=`<section class="kbox"><h3 class="kh">⚔️ Dev rekabet</h3><p class="ps">Karşı karşıya en çok oynayanlar</p>`+(riv.length?`<table class="kt"><tbody>${riv.slice(0,5).map(([a,b,n,w,d,l])=>`<tr><td>${esc(nameOf(a))}</td><td class="mid2"><b class="vs">${w} – ${l}</b></td><td>${esc(nameOf(b))}</td><td class="st2">${n} maç${d?` · ${d} beraberlik`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section></div>`;
+ h+=`<section class="kbox"><h3 class="kh">⚔️ Dev rekabet</h3><p class="ps">Karşı karşıya en çok oynayanlar</p>`+(riv.length?`<table class="kt"><tbody>${riv.slice(0,5).map(([a,b,n,w,d,l])=>`<tr><td>${pB(a)}</td><td class="mid2"><b class="vs">${w} – ${l}</b></td><td>${pB(b)}</td><td class="st2">${n} maç${d?` · ${d} beraberlik`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Henüz yeterli maç yok.</p>')+`</section></div>`;
  const rec=[];const mlab=m=>`<button class="recm" data-m="${esc(m.id)}">${+m.sa||0}–${+m.sb||0} · ${esc(fmtD(m.date))} ›</button>`;
  const best=(f,lab)=>{const v=Math.max(...asc.map(f));const ms=asc.filter(m=>f(m)===v);return [lab,mlab(ms[ms.length-1])]};
  rec.push(best(m=>Math.abs((+m.sa||0)-(+m.sb||0)),'En farklı skor'));
  rec.push(best(m=>(+m.sa||0)+(+m.sb||0),'En gollü maç'));
  rec.push(best(m=>-((+m.sa||0)+(+m.sb||0)),'En az gollü maç'));
  {let v=0,ws=[];asc.forEach(m=>Object.entries(m.g||{}).forEach(([i,n])=>{n=+n||0;if(!S[i]||n<1)return;if(n>v){v=n;ws=[]}if(n===v)ws.push([i,m])}));
-  if(v>0){const ms=[...new Set(ws.map(x=>x[1]))].slice(-2).reverse();rec.push(['Tek maçta en çok gol',`${ws.map(([i])=>esc(nameOf(i))).join(', ')} · ${v} gol<br>${ms.map(mlab).join('<br>')}`])}}
- const pr=(k,lab,suf,min)=>{const v=Math.max(0,...all.map(s=>s[k]));if(v<min)return;const ws=all.filter(s=>s[k]===v);rec.push([lab,`${ws.map(s=>esc(s.name)).join(', ')} · ${v} ${suf}`])};
+  if(v>0){const ms=[...new Set(ws.map(x=>x[1]))].slice(-2).reverse();rec.push(['Tek maçta en çok gol',`${ws.map(([i])=>pB(i)).join(', ')} · ${v} gol<br>${ms.map(mlab).join('<br>')}`])}}
+ const pr=(k,lab,suf,min)=>{const v=Math.max(0,...all.map(s=>s[k]));if(v<min)return;const ws=all.filter(s=>s[k]===v);rec.push([lab,`${ws.map(s=>pB(s.id)).join(', ')} · ${v} ${suf}`])};
  pr('bw','En uzun galibiyet serisi','maç',2);pr('bu','En uzun yenilmezlik serisi','maç',2);pr('ba','En uzun katılım serisi','maç',2);pr('m','En çok maça çıkan','maç',1);
  const wx=asc.filter(m=>m.w&&m.w.t!==''&&m.w.t!=null&&!isNaN(+m.w.t));
  if(wx.length){const lo=wx.reduce((a,m)=>+m.w.t<+a.w.t?m:a),hi=wx.reduce((a,m)=>+m.w.t>+a.w.t?m:a);rec.push(['En soğuk maç',`<button class="recm" data-m="${esc(lo.id)}">${Math.round(+lo.w.t)}°C · ${esc(fmtD(lo.date))} ›</button>`]);if(hi!==lo)rec.push(['En sıcak maç',`<button class="recm" data-m="${esc(hi.id)}">${Math.round(+hi.w.t)}°C · ${esc(fmtD(hi.date))} ›</button>`])}
