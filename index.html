@@ -199,6 +199,7 @@ tr.top3 .rk{color:var(--bib);font-weight:700}
 .mi .s{font-family:"Barlow Condensed";font-weight:700;font-size:34px;line-height:1;white-space:nowrap;margin-top:-4px}
 .mi>.tl{padding:0 16px}
 .mi>.rcp{margin:12px 14px 0}
+.sth{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;min-height:32px}.sth.on{color:var(--bib);text-decoration:none}
 .sb{grid-column:1/-1;background:#2e5a40;color:#e8f1ea;padding:12px 14px 16px;margin-bottom:6px;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px);background-size:100% 4px}
 .sbtop{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;color:#cfe0d4;text-align:center}.sbtop b{color:#e8f1ea;font-size:14px;font-weight:600}
 .sbed{display:flex;justify-content:center;gap:6px;margin-top:12px}.sbed .sbb{margin:0}
@@ -400,12 +401,16 @@ function rTop(){
 `;
 }
 
+let lbS='m';
+const sth=(k,l)=>`<button class="sth ${lbS===k?'on':''}" data-sort="${k}" aria-pressed="${lbS===k}">${l}<span aria-hidden="true">${lbS===k?' ▼':''}</span></button>`;
+const wr=s=>s.m?s.w/s.m:-1;
+const lbOrder=()=>lbS==='m'?order:order.slice().sort(lbS==='w'?(x,y)=>wr(y)-wr(x)||y.m-x.m||y.fr-x.fr:(x,y)=>(y.m?y.fr:-99)-(x.m?x.fr:-99)||wr(y)-wr(x)||y.m-x.m);
 function rLB(){
  const el=$('#lb');
  if(!loaded.p){el.innerHTML='';return}
  if(!players.length){el.innerHTML='<div class="empty"><p style="margin:0">Henüz oyuncu yok.</p></div>';return}
- el.innerHTML=`<div><table class="lbt"><thead><tr><th>Oyuncu</th><th>Form</th><th class="num">Maç</th><th class="num hide-s">G-B-M</th><th class="num">Galibiyet</th><th class="hide-s">Son 5 <span class="dir">en güncel →</span></th></tr></thead><tbody>`+
- order.map(s=>`<tr><td class="pn"><span class="nmrow"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}${miniSeries(s)}</span><span class="ps">${posTxt(s)}</span></td>
+ el.innerHTML=`<div><table class="lbt"><thead><tr><th>Oyuncu</th><th>${sth('f','Form')}</th><th class="num">${sth('m','Maç')}</th><th class="num hide-s">G-B-M</th><th class="num">${sth('w','Galibiyet')}</th><th class="hide-s">Son 5 <span class="dir">en güncel →</span></th></tr></thead><tbody>`+
+ lbOrder().map(s=>`<tr><td class="pn"><span class="nmrow"><button class="nm" data-p="${esc(s.id)}">${esc(s.name)}</button>${s.guest?'<span class="tag">Misafir</span>':''}${miniSeries(s)}</span><span class="ps">${posTxt(s)}</span></td>
   <td>${flHTML(s)}</td><td class="num">${s.m}</td><td class="num hide-s">${s.w}-${s.d}-${s.l}</td><td class="num"><b>${pct(s)}</b></td>
   <td class="hide-s">${s.m?formHTML(s.form,5):'<span class="ps">henüz oynamadı</span>'}</td></tr>`).join('')+'</tbody></table></div>';
 }
@@ -467,7 +472,7 @@ function cardHTML(m){{const sa=+m.sa||0,sb=+m.sb||0;return `<article class="mi $
    <div class="sbed edo"><button class="sbb" data-editm="${esc(m.id)}">Düzenle</button><button class="sbb red" data-delm="${esc(m.id)}">${armed==='m'+m.id?'Emin misin? Sil':'Sil'}</button></div>
   </div>
   <div class="tl ta">${squad(m,'a')}</div><div></div><div class="tl">${squad(m,'b')}</div>
-  ${REC[m.id]?`<div class="rcp"><p><b><svg class="mic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Maç raporu</b> ${esc(REC[m.id].join(' '))}</p></div>`:''}</article>`}}
+  ${REC[m.id]?`<div class="rcp"><p><b><svg class="mic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Maç raporu</b> ${esc(REC[m.id].join(' '))}</p><button class="btn ghost edo" data-copy="${esc(m.id)}">Kopyala</button></div>`:''}</article>`}}
 
 function rDetail(){
  const s=S[openId];const ov=$('#ov');
@@ -476,7 +481,7 @@ function rDetail(){
  const li=o=>`<li><span>${esc(nameOf(o.j))}</span><span>${o.n} maçta %${Math.round(o.p*100)}</span></li>`;
  ov.innerHTML=`<div class="ov" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.name)}">
   <div class="sh"><div style="flex:1"><h2>${esc(s.name)}</h2><span class="ps">${posTxt(s)}</span>${s.guest?'<span class="tag">Misafir</span>':''} ${flHTML(s)}</div><button class="btn ghost" data-close="1" aria-label="Kapat">Kapat</button></div>
-  <div class="grid4"><div><b>${s.m}</b>maç</div><div><b>${s.w}-${s.d}-${s.l}</b>G-B-M</div><div><b>${pct(s)}</b>galibiyet</div><div><b>${s.goals}</b>gol</div></div>
+  <div class="grid4"><div><b>${s.m}</b>maç</div><div><b>${s.w}-${s.d}-${s.l}</b>G-B-M</div><div><b>${pct(s)}</b>galibiyet</div>${s.pos.includes('kal')?`<div><b>${s.ga}</b>yenilen gol</div>`:`<div><b>${s.goals}</b>gol</div>`}</div>
   ${s.badges&&s.badges.length?`<p class="sec">Rozetler</p><div class="mybd">${s.badges.map(b=>`<span>${bIcon(b,26)}${b.n}</span>`).join('')}</div>`:''}
   ${s.goals?`<p class="sec">Golleri</p><ul class="mates">${matches.slice().sort(byNew).filter(m=>+(m.g||{})[s.id]>0).map(m=>`<li><button class="recm" data-m="${esc(m.id)}">${esc(fmtD(m.date))} · ${+m.sa||0}–${+m.sb||0} ›</button><span>${'⚽'.repeat(Math.min(+m.g[s.id],10))}</span></li>`).join('')}</ul>`:''}
   ${s.m?`<p class="sec">Son maçlar <span class="dir">en güncel →</span></p><div style="margin:6px 0 4px">${formHTML(s.form,10)}</div>`:'<p class="hint">Henüz maç oynamadı.</p>'}
@@ -539,7 +544,7 @@ const serList=s=>{if(!s.ca)return[];const l=[];if(s.cw>=2)l.push(['flame',s.cw,s
 const miniSeries=s=>{const l=serList(s);if(!l.length)return'';return `<span class="bdg">${l.map(([ic,n,t])=>`<span class="bt sr" tabindex="0" data-tip="${t}"><svg width="18" height="18" viewBox="0 0 24 24" aria-label="${t}"><circle cx="12" cy="12" r="12" fill="${SER_C[ic]}"/><g transform="translate(5.4 5.4) scale(.55)">${IC[ic]}</g></svg><small>${n}</small></span>`).join('')}</span>`};
 function compute2(){
  const all=Object.values(S);REC={};
- all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1,fi:-1,cf:0,ck:0,sun:0,rht:0,gsc:0,gbs:0,rg:0,rcs:0,cs:0,pbg:0,pw:0}));PAIR={};let RB={mg:-1,mm:-1,lo:null,hi:null,lead:null};
+ all.forEach(s=>Object.assign(s,{cw:0,cu:0,ca:0,bw:0,bu:0,ba:0,rain:0,cold:0,big:0,vs:{},ga:0,rm:0,rw:0,li:-1,fi:-1,cf:0,ck:0,sun:0,rht:0,gsc:0,gbs:0,rg:0,rcs:0,cs:0,pbg:0,pw:0,cn:0}));PAIR={};let RB={mg:-1,mm:-1,lo:null,hi:null,lead:null};
  const snap=s=>({m:s.rm,w:s.rw,ba:s.ba,bw:s.bw,bu:s.bu,rain:s.rain,cold:s.cold,big:s.big,sun:s.sun,ht:s.rht,gbs:s.gbs,goals:s.rg,cs:s.rcs,pos:s.pos});
  const quiet=['ilk','m10','m25','m50','hattrick'];
  const asc=matches.slice().sort((x,y)=>-byNew(x,y)).filter(m=>(m.a||[]).some(i=>S[i])&&(m.b||[]).some(i=>S[i]));
@@ -552,7 +557,7 @@ function compute2(){
   all.forEach(s=>{if(!A.includes(s.id)&&!B.includes(s.id)){s.ca=0;return}
    s.ca++;s.ba=Math.max(s.ba,s.ca);const r=res(s.id);s.ga+=A.includes(s.id)?sb:sa;
    if(r!=='w'&&s.cw>0)s.pw=Math.max(s.pw,s.cw);
-   if(r==='w'){s.cw++;s.cu++}else if(r==='d'){s.cw=0;s.cu++}else{s.cw=0;s.cu=0}
+   s.cn=r==='w'?0:s.cn+1;if(r==='w'){s.cw++;s.cu++}else if(r==='d'){s.cw=0;s.cu++}else{s.cw=0;s.cu=0}
    s.cf=(r==='w'&&Math.abs(sa-sb)>=3)?s.cf+1:0;s.ck=(A.includes(s.id)?sb:sa)<3?s.ck+1:0;
    if(r==='w'&&s.pw>=2&&s.cw===s.pw+1)pbw.push([s.name,s.cw]);s.bw=Math.max(s.bw,s.cw);s.bu=Math.max(s.bu,s.cu);
    {const gg=+(m.g||{})[s.id]||0;s.gsc=gg>0?s.gsc+1:0;s.gbs=Math.max(s.gbs,s.gsc);if(gg>=3)s.rht++;if(gg>=2&&gg<3&&gg>s.pbg&&s.pbg>=1)pbg.push([s.name,gg]);s.pbg=Math.max(s.pbg,gg);s.rg+=gg;if((A.includes(s.id)?sb:sa)===0){s.rcs++;s.cs++}}
@@ -582,6 +587,18 @@ function compute2(){
    else if(lid){const L=S[lid];here.filter(x=>x.id!==lid&&x.rg>gBefore[x.id]&&mx-x.rg>=1&&mx-x.rg<=2&&(gBefore[lid]-gBefore[x.id])>(mx-x.rg)).forEach(x=>out.push(`${x.name} gol krallığında lider ${L.name} ile arayı ${mx-x.rg} gole indirdi.`))}
    {let bp=null;A.forEach(i=>B.forEach(j=>{const q=S[i].vs[j];if(q&&q.n>=3&&(!bp||q.n>bp.n))bp={i,j,n:q.n,w:q.w,l:q.n-q.w-q.d}}));
     if(bp){const [x,y,wx,wy]=bp.w>=bp.l?[bp.i,bp.j,bp.w,bp.l]:[bp.j,bp.i,bp.l,bp.w];out.push(`${nameOf(bp.i)} ile ${nameOf(bp.j)} ${bp.n}. kez karşı karşıya geldi; ${wx===wy?`aralarında durum ${wx}–${wy} eşit`:`${nameOf(x)} ${wx}–${wy} önde`}.`)}}if(ld.length===1)RB.lead=lid;else if(!ld.length)RB.lead=null}
+  {const fill=[],has=t=>out.some(x=>x.includes(t));
+   fill.push(mi===0?`Sahada ${A.length+B.length} oyuncu vardı.`:`Bu, ligin ${mi+1}. maçıydı; sahada ${A.length+B.length} oyuncu vardı.`);
+   const kA=A.filter(i=>S[i].pos.includes('kal')),kB=B.filter(i=>S[i].pos.includes('kal'));
+   if(kA.length&&kB.length)fill.push(`Kalelerde ${andList(kA.map(nameOf))} ile ${andList(kB.map(nameOf))} karşı karşıyaydı; ${sb===sa?`iki kale de ${sa} gol gördü`:`${andList((sa>sb?kA:kB).map(nameOf))} ${Math.min(sa,sb)}, ${andList((sa>sb?kB:kA).map(nameOf))} ${Math.max(sa,sb)} gol yedi`}.`);
+   else if(kA.length||kB.length){const k=kA.length?kA:kB;fill.push(`Kalede ${andList(k.map(nameOf))} vardı ve ${kA.length?sb:sa} gol yedi.`)}
+   if(sa!==sb){const W=sa>sb?A:B,sc=W.filter(i=>+(m.g||{})[i]>0);if(sc.length>=2)fill.push(`Kazanan takımın golleri ${sc.length} farklı oyuncudan geldi.`)}
+   const w2=here.filter(x=>x.cw===2).map(x=>x.name);if(w2.length)fill.push(`${andList(w2)} 2 maçtır kazanıyor.`);
+   const nw={};here.forEach(x=>{if(x.cn>=3)(nw[x.cn]=nw[x.cn]||[]).push(x.name)});Object.keys(nw).forEach(k=>fill.push(`${andList(nw[k])} ${k} maçtır galibiyet arıyor.`));
+   const mx=Math.max(0,...all.map(x=>x.rg));if(mx>0&&!has('gol krallığında zirveye'))fill.push(`Gol krallığında ${andList(all.filter(x=>x.rg===mx).map(x=>x.name))} ${mx} golle zirvede.`);
+   const tg=sa+sb,avg=asc.slice(0,mi+1).reduce((a,x)=>a+(+x.sa||0)+(+x.sb||0),0)/(mi+1);if(mi>0)fill.push(`Maçta ${tg} gol atıldı; ligin maç başına ortalaması ${avg.toFixed(1).replace('.',',')} gol.`);
+   fill.push('Bir sonraki buluşma Pazar günü sahada.');
+   for(const f of fill){if(out.length+bl.length>=5)break;out.push(f)}}
   out.push(...bl);REC[m.id]=out;
  });
  all.forEach(s=>{s.badges=BADGES.filter(b=>b.t(s))});
@@ -719,16 +736,17 @@ $('#mForm').addEventListener('submit',async e=>{e.preventDefault();if(ro)return;
 
 document.addEventListener('click',async e=>{
  if(ro&&e.target.closest('[data-pick],[data-delm],[data-editm],[data-gs],[data-os],#delP'))return;
- const t=e.target.closest('[data-m],[data-p],[data-pick],[data-delm],[data-editm],[data-copy],[data-close],[data-gs],[data-os],[data-sub],#delP');
+ const t=e.target.closest('[data-m],[data-p],[data-pick],[data-delm],[data-editm],[data-copy],[data-close],[data-gs],[data-os],[data-sub],[data-sort],#delP');
  if(!t){if(armed){armed=null;rMatches()}return}
  if(t.dataset.close!==undefined&&(t===e.target||t.tagName==='BUTTON')){openId=null;armed=null;$('#ov').innerHTML='';return}
  if(t.dataset.p){openId=t.dataset.p;armed=null;rDetail();const c=$('#ov [data-close].btn');if(c)c.focus();return}
  if(t.dataset.pick){const k=t.dataset.pick;sel[k]=!sel[k]?'a':sel[k]==='a'?'b':undefined;if(!sel[k])delete sel[k];rPick();return}
  if(t.dataset.m){const m=matches.find(x=>x.id===t.dataset.m);if(!m)return;openId=null;$('#ov').innerHTML=`<div class="ov" data-close="1"><div class="sheet msheet" role="dialog" aria-modal="true" aria-label="Maç"><div class="sh"><div style="flex:1"><h2>Maç</h2></div><button class="btn ghost" data-close="1">Kapat</button></div>${cardHTML(m)}</div></div>`;return}
  if(t.dataset.gs||t.dataset.os){const o=t.dataset.gs?gSel:ogSel,k=t.dataset.gs||t.dataset.os;o[k]=Math.max(0,Math.min(20,(+o[k]||0)+(+t.dataset.d)));if(!o[k])delete o[k];rGoalsEd();return}
+ if(t.dataset.sort){lbS=t.dataset.sort;rLB();return}
  if(t.dataset.sub){sub=t.dataset.sub;rSub();return}
  if(t.dataset.copy){const m=matches.find(x=>x.id===t.dataset.copy);if(!m||!REC[m.id])return;
-  const txt=`KAL Pazar Ligi · ${fmtD(m.date)}\nTuruncu ${+m.sa||0}–${+m.sb||0} Sarı\n\n${REC[m.id].join('\n')}\n\n${location.origin+location.pathname}`;
+  const txt=`KAL Pazar Ligi · ${fmtD(m.date)}\nSkor: ${+m.sa||0}–${+m.sb||0}\n\n${REC[m.id].join(' ')}\n\n${location.origin+location.pathname}`;
   const done=()=>toast('Kopyalandı, WhatsApp\'a yapıştırabilirsin.');
   const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}ta.remove();ok?done():toast('Kopyalanamadı.')};
   try{navigator.clipboard.writeText(txt).then(done,fb)}catch(x){fb()}return}
